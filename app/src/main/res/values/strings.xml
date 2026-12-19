@@ -44,6 +44,7 @@
     <string name="search_hint">What are you looking for?</string>
     <string name="search_speak">Speak</string>
     <string name="search_recent">Recent searches</string>
+    <string name="search_clear">Clear</string>
     <string name="search_empty">Nothing found</string>
     <string name="search_empty_message">Try other words.</string>
     <plurals name="item_count">

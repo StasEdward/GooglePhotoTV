@@ -16,6 +16,9 @@ fun addRecent(recent: List<String>, query: String, max: Int = MAX_RECENT): List<
     return (listOf(clean) + recent.filterNot { it.equals(clean, ignoreCase = true) }).take(max)
 }
 
+/** [recent] without [query], whatever its case: the search on screen is not offered again right under itself. */
+fun otherSearches(recent: List<String>, query: String): List<String> = recent.filterNot { it.equals(query.trim(), ignoreCase = true) }
+
 /**
  * The searches of the account whose library is on screen: [recent] as read when it was opened, and
  * every new one handed to [save] — which writes where they were read from, whoever is signed in
@@ -33,6 +36,12 @@ class SearchHistory(recent: List<String>, private val save: (List<String>) -> Un
             save(added)
         }
         return recent
+    }
+
+    /** Forgets them all, here and where they are kept. */
+    fun clear() {
+        recent = emptyList()
+        save(recent)
     }
 }
 

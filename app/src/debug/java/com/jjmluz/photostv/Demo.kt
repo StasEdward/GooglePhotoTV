@@ -120,8 +120,16 @@ private class DemoPhotosApi : PhotosApi(OkHttpClient()) {
     override suspend fun personItems(person: Person, pageId: String?): Page<MediaItem> =
         slice(items.filterIndexed { i, _ -> i % 3 == peopleList.indexOfFirst { it.key == person.key } % 3 }, pageId)
 
-    override suspend fun search(query: String, pageId: String?): Page<MediaItem> =
-        slice(items.filterIndexed { i, _ -> (i + query.length) % 3 == 0 }, pageId)
+    private var failed = false
+
+    /** Searching for "fail" fails the first time, to see the error page and its Retry. */
+    override suspend fun search(query: String, pageId: String?): Page<MediaItem> {
+        if (query == "fail" && !failed) {
+            failed = true
+            throw java.io.IOException("Demo: the first search for \"fail\" fails")
+        }
+        return slice(items.filterIndexed { i, _ -> (i + query.length) % 3 == 0 }, pageId)
+    }
 
     override suspend fun favorites(pageId: String?): Page<MediaItem> =
         slice(items.filterIndexed { i, _ -> i % 5 == 0 }, pageId)

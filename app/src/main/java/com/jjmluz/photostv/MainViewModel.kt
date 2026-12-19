@@ -144,6 +144,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** The searches made on this TV for the current account, newest first. */
     var recentSearches by mutableStateOf(emptyList<String>())
 
+    /** The album a search found and opened: where focus goes when Back returns to that search. */
+    var searchRestoreKey by mutableStateOf<String?>(null)
+
+    /** The open album was found by the search on the Search page; Back returns there. */
+    private var fromSearch = false
+
     /** Where [recentSearches] were read from and are saved to: the account connected to, not whichever is current. */
     private var history: SearchHistory? = null
         private set
@@ -265,6 +271,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         searchResults = null
         recentSearches = emptyList()
         history = null
+        fromSearch = false
+        searchRestoreKey = null
         showcaseIndex = 0
         onThisDay.clear()
         locations.clear()
@@ -298,6 +306,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (target == Tab.People && tab == Tab.People) openPerson = null
         // Choosing a section by hand ends the trip that started on Home.
         homeOrigin = null
+        fromSearch = false
         tab = target
     }
 
@@ -306,21 +315,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val words = query.replace(Regex("\\s+"), " ").trim()
         if (words.isEmpty()) return
         searchQuery = words
+        searchRestoreKey = null
         searchResults = MediaGrid(Feed(viewModelScope, MediaItem::key, fetch = { page -> endOnRefusal(page) { api.search(words, it) } }))
             .also { it.feed.loadMore() }
         recentSearches = history?.add(words) ?: addRecent(recentSearches, words)
     }
 
-    /** Opens an album found by its name, in Albums. */
+    /** Ends the search: no words, no results, the page as it was before the first one. */
+    fun clearSearch() {
+        searchQuery = ""
+        searchResults = null
+        searchRestoreKey = null
+    }
+
+    /** Forgets the recent searches of this account. */
+    fun clearRecentSearches() {
+        history?.clear()
+        recentSearches = emptyList()
+    }
+
+    /** Opens an album found by its name, in Albums; Back then returns to the search. */
     fun openAlbumFromSearch(album: Album) {
         openAlbum(album)
         homeOrigin = null
+        fromSearch = true
         tab = Tab.Albums
     }
 
     /** Opens [album] in Albums; Back then returns to Home, to the element named [returnKey]. */
     fun openAlbumFromHome(album: Album, returnKey: String) {
         openAlbum(album)
+        fromSearch = false
         homeOrigin = returnKey
         tab = Tab.Albums
     }
@@ -413,11 +438,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun back(): Boolean {
         val toFirst = firstItemMove()
         val inRows = homeFocusedKey?.startsWith(HERO_PREFIX) == false
-        when (backAction(tab, openAlbum != null, openPerson != null, homeOrigin != null, onFirstItem = toFirst == null, homeFocusInRows = inRows)) {
+        when (backAction(tab, openAlbum != null, openPerson != null, homeOrigin != null, onFirstItem = toFirst == null, homeFocusInRows = inRows, openedFromSearch = fromSearch)) {
             BackAction.CloseAlbum -> openAlbum = null
             BackAction.ClosePerson -> openPerson = null
             BackAction.FocusFirstItem -> toFirst?.invoke()
             BackAction.GoHome -> goHome()
+            BackAction.GoSearch -> {
+                // As with what Home opened: the album closes, and Albums shows its list next time.
+                searchRestoreKey = openAlbum?.album?.key
+                openAlbum = null
+                albumsRestoreKey = null
+                fromSearch = false
+                tab = Tab.Search
+            }
             BackAction.FocusShowcase -> homeRestoreKey = HERO_PLAY
             BackAction.Exit -> return false
         }

@@ -54,9 +54,11 @@ original project's design; this fork's screens look different (see above).</sub>
 - **Sections**: Home, Photos, Albums, Favorites, People and Search (the magnifier) along the top,
   with a clock; left and right along them switch page
 - **Search**: **Speak** opens the TV's voice input and searches for what it heard; the words next
-  to it open the keyboard (its search key searches, Back or Up/Down leaves without searching).
+  to it open the keyboard (its search key searches, Back or Up/Down leaves without searching;
+  searching for nothing ends the search).
   The search goes to Google Photos as typed, in any language: things, places, dates. Under the
-  line are the searches made lately on this TV (the last eight, kept on the TV per account), the
+  line are the searches made lately on this TV (the last eight, kept on the TV per account, with a
+  **Clear** button after them that forgets them all), the
   albums whose name has the words in it, and the photos found
 - **Account**: your Google account picture at the top right, past the tabs; select it to see the
   account, switch to another account signed in on the TV, add one ("Add another account", which

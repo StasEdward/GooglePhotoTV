@@ -47,6 +47,23 @@ class RecentSearchesTest {
     }
 
     @Test
+    fun `clearing forgets the searches, and saves that`() {
+        var saved = listOf("sea", "dog")
+        val history = SearchHistory(saved) { saved = it }
+
+        history.clear()
+
+        assertEquals(emptyList<String>(), history.recent)
+        assertEquals(emptyList<String>(), saved)
+    }
+
+    @Test
+    fun `the search on screen is not offered again among the recent ones`() {
+        assertEquals(listOf("dog"), otherSearches(listOf("Sea", "dog"), "sea"))
+        assertEquals(listOf("sea", "dog"), otherSearches(listOf("sea", "dog"), ""))
+    }
+
+    @Test
     fun `a search of spaces saves nothing`() {
         var saves = 0
         val history = SearchHistory(listOf("sea")) { saves++ }

@@ -44,6 +44,7 @@
     <string name="search_hint">Что ищем?</string>
     <string name="search_speak">Сказать</string>
     <string name="search_recent">Недавние запросы</string>
+    <string name="search_clear">Очистить</string>
     <string name="search_empty">Ничего не найдено</string>
     <string name="search_empty_message">Попробуйте другие слова.</string>
     <plurals name="item_count">

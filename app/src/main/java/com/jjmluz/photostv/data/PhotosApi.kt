@@ -134,7 +134,8 @@ open class PhotosApi(
         val items = data.at(0).list().mapNotNull(::parseMediaItem)
         // The words searched for stay out of the log.
         Log.i("PhotosTV", "Search: ${items.size} on this page, more=${data.at(1).str() != null}")
-        return Page(items = items, nextPageId = data.at(1).str())
+        // An empty page that names a next one would be followed at once, and so on with no end.
+        return Page(items = items, nextPageId = data.at(1).str()).endIfEmpty()
     }
 
     /** The places Google Photos names for [key], most specific first (e.g. "Casa, Salreu"), or null. */

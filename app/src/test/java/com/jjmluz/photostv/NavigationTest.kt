@@ -17,7 +17,8 @@ class NavigationTest {
         fromHome: Boolean = false,
         first: Boolean = false,
         rows: Boolean = false,
-    ) = backAction(tab, album, person, fromHome, first, rows)
+        fromSearch: Boolean = false,
+    ) = backAction(tab, album, person, fromHome, first, rows, openedFromSearch = fromSearch)
 
     @Test
     fun `home exits from the showcase and returns to it from the rows`() {
@@ -106,5 +107,11 @@ class NavigationTest {
     fun `the search section goes to its first result, then home`() {
         assertEquals(BackAction.FocusFirstItem, back(Tab.Search))
         assertEquals(BackAction.GoHome, back(Tab.Search, first = true))
+    }
+
+    @Test
+    fun `an album found by a search goes back to the search`() {
+        assertEquals(BackAction.GoSearch, back(Tab.Albums, album = true, fromSearch = true))
+        assertEquals(BackAction.CloseAlbum, back(Tab.Albums, album = true))
     }
 }
