@@ -19,6 +19,7 @@
     <string name="sign_in_qr">Código QR para emparelhar</string>
 
     <!-- Conta -->
+    <string name="photo_frame">Moldura digital</string>
     <string name="sign_out">Terminar sessão</string>
     <string name="google_account">Conta Google</string>
 

@@ -82,4 +82,9 @@ class ModelsTest {
         assertEquals(YearMonth.of(2026, 6), Album("k", "t", null, 1, null, startMs = 1_780_272_000_000).month)
         assertNull(Album("k", "t", null, 1, null).month)
     }
+
+    @Test
+    fun `a photo cropped to fill a screen`() {
+        assertEquals("https://lh3/x=w1920-h1080-c-k-no-rw", item(3000, 4000).cropUrl(1920, 1080))
+    }
 }

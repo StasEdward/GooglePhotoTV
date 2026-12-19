@@ -19,6 +19,7 @@
     <string name="sign_in_qr">QR code for pairing</string>
 
     <!-- Account -->
+    <string name="photo_frame">Photo frame</string>
     <string name="sign_out">Sign out</string>
     <string name="google_account">Google account</string>
 

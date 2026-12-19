@@ -64,12 +64,15 @@ open class PhotosApi(
         repeat(10) {
             val next = page.nextPageId
             if (page.items.isNotEmpty() || next == null) return page
+            // Unhurried: requests back to back get refused.
+            delay(FOLLOW_UP_GAP_MS)
             page = timelinePage(next, timestamp, pageSize)
         }
         return page
     }
 
-    private suspend fun timelinePage(pageId: String?, timestamp: Long?, pageSize: Int): Page<MediaItem> {
+    /** One page of the timeline. Open to a subclass so that the paging above it can be tested without Google. */
+    protected open suspend fun timelinePage(pageId: String?, timestamp: Long?, pageSize: Int): Page<MediaItem> {
         // [pageId, timestamp, pageSize, null, 1, source]; source 1 = library without archive.
         val data = rpc("lcxiM", JSONArray(listOf(pageId, timestamp, pageSize, null, 1, 1)))
         return Page(
@@ -315,6 +318,9 @@ private fun Any?.long(): Long? = (this as? Number)?.toLong() ?: (this as? String
 
 /** The key, in an item's trailing object, of its "is a favorite" flag. */
 private const val FAVORITE_FIELD = "163238866"
+
+/** The pause before following an empty page of a date lookup to the next. */
+private const val FOLLOW_UP_GAP_MS = 700L
 
 /** gRPC's RESOURCE_EXHAUSTED, which batchexecute answers with when asked too often in a short time. */
 private const val RESOURCE_EXHAUSTED = 8L

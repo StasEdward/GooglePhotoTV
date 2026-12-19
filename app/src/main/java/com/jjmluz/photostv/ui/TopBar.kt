@@ -1,5 +1,6 @@
 package com.jjmluz.photostv.ui
 
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -37,6 +38,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.jjmluz.photostv.FrameActivity
 import com.jjmluz.photostv.MainViewModel
 import com.jjmluz.photostv.R
 import com.jjmluz.photostv.Tab
@@ -79,6 +82,7 @@ fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifie
     val tabs = Tab.entries
     val selected = tabs.indexOf(vm.tab)
     val requesters = remember { tabs.map { FocusRequester() } }
+    val context = LocalContext.current
     Box(
         modifier
             .fillMaxWidth()
@@ -156,6 +160,7 @@ fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifie
                 onSwitch = vm::switchAccount,
                 onAdd = vm::addAccount,
                 onSignOut = vm::signOut,
+                onFrame = { context.startActivity(Intent(context, FrameActivity::class.java)) },
                 takeFocus = vm.refocusAccount.also { vm.refocusAccount = false },
             )
         }

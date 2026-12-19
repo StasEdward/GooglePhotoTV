@@ -21,10 +21,10 @@
 - Focus restore after the viewer, a month jump and leaving an album must keep working.
 - Commits: local, on `main`, one per task; do not push, do not create tags. End each message with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
 - Checks for every task: `./gradlew.bat --no-daemon --console=plain testDebugUnitTest lintDebug :app:assembleRelease` ends with `BUILD SUCCESSFUL`.
-- **TV checks** (device `10.100.102.120:5555`, shared with other people):
-  1. `adb -s 10.100.102.120:5555 shell dumpsys activity activities | grep topResumedActivity` — if another app that is not `com.jjmluz.photostv` or the launcher is in front, do not launch; report and wait.
-  2. `adb -s 10.100.102.120:5555 install -r app/build/outputs/apk/release/app-release.apk`
-  3. `adb -s 10.100.102.120:5555 shell monkey -p com.jjmluz.photostv -c android.intent.category.LEANBACK_LAUNCHER 1`
+- **TV checks** (device `<tv-ip>:5555`, shared with other people):
+  1. `adb -s <tv-ip>:5555 shell dumpsys activity activities | grep topResumedActivity` — if another app that is not `com.jjmluz.photostv` or the launcher is in front, do not launch; report and wait.
+  2. `adb -s <tv-ip>:5555 install -r app/build/outputs/apk/release/app-release.apk`
+  3. `adb -s <tv-ip>:5555 shell monkey -p com.jjmluz.photostv -c android.intent.category.LEANBACK_LAUNCHER 1`
   4. Drive with `adb … shell input keyevent DPAD_UP|DPAD_DOWN|DPAD_LEFT|DPAD_RIGHT|DPAD_CENTER|BACK`, capture with `adb … exec-out screencap -p > <scratchpad>/<name>.png`, read `adb … logcat -d -s PhotosTV:V AndroidRuntime:E`.
 
 ## Review Focus

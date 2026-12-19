@@ -1,3 +1,5 @@
 <resources>
-    <color name="background">#FF131314</color>
+    <color name="background">#FF0D1028</color>
+    <!-- The launcher icon keeps the near-black it was drawn for; the app's own background moved on. -->
+    <color name="ic_launcher_background">#FF131314</color>
 </resources>

@@ -25,6 +25,8 @@ work; everything below is the original README, adjusted where this fork differs.
   albums, people, favorites and the latest photos.
 - **Favorites**: a section with the photos and videos marked as favorites in Google Photos. The
   app still only reads the library; it can't mark or unmark one.
+- **Photo frame**: a screensaver that turns the idle TV into a photo frame, with photos from your
+  albums, a clock and a caption (see [Photo frame](#photo-frame)).
 
 It's tested on a TCL TV running Android TV 14, signed in from a phone on Android 15. There are no
 prebuilt APKs here: build them as described under [Build](#build).
@@ -102,6 +104,54 @@ original project's design; this fork's screens look different (see above).</sub>
 The TV keeps each account's master token (encrypted), the slideshow settings, the timeline's month list
 and Coil's image cache (up to 768 MB on disk). Signing out deletes that account's token and clears the
 image cache.
+
+## Photo frame
+
+The app comes with a screensaver. On it, a photo fills the screen for 15 seconds, slowly zooming,
+then dissolves into the next; the time and today's date are at the bottom left, and at the bottom
+right the album the photo is from, the day it was taken and, when Google Photos knows it, where.
+
+- **Which photos**: only photos from your albums, an album at a time in a shuffled order (up to 20
+  photos from each), so that what shows is what you chose to keep together, not the screenshots and
+  documents the library also holds. Where it got to is remembered, so the next time starts with
+  other albums. A library without albums shows photos from a month picked at random.
+- **Nothing to show** (not signed in, no network): just the clock, on a dark background, moving
+  once a minute; it tries again every five minutes.
+- **By hand**: select your picture at the top right and choose **Photo frame**. Any key closes it.
+- **As the TV's screensaver**: the app can't make itself the screensaver; tell the TV from a
+  computer, with the TV connected as in [Install on your TV](#install-on-your-tv):
+
+```bash
+adb shell settings put secure screensaver_components com.jjmluz.photostv/com.jjmluz.photostv.FrameDream
+```
+
+  To go back to the TV's own screensaver:
+
+```bash
+adb shell settings delete secure screensaver_components
+```
+
+When the screensaver starts and when the screen goes dark after it are the TV's own settings (its
+screensaver and energy-saving options); the app doesn't change them. Any key ends the screensaver.
+It doesn't start over an app that is playing video: such an app keeps the screen on, and the TV
+respects that for any screensaver.
+
+**On a TCL TV** the screensaver also needs the app to be allowed to start by itself. TCL's firmware
+has an auto-start manager that otherwise refuses to let the system wake a third-party app: the TV
+then only dims its screen where the screensaver should be, and the system log says `forbid bind
+service … FrameDream`. Allow it from the computer, or in the TV's Safety Guard app:
+
+```bash
+adb shell appops set com.jjmluz.photostv AUTO_START allow
+```
+
+There is no command that starts the screensaver for a look (the usual one needs root, and the
+system's own shortcut does nothing on this TV): leave the TV idle on its home screen, 10 minutes
+by default, or use **Photo frame** in the app.
+
+It asks Google Photos for little: a request for each album it shows (one every few minutes) and,
+for the place, one for each photo. If Google asks it to slow down, it stops asking for places and
+keeps quiet for five minutes.
 
 ## How it talks to Google Photos
 

@@ -21,7 +21,7 @@ import java.time.ZoneOffset
  */
 class MonthIndex(context: Context, private val api: PhotosApi, private val scope: CoroutineScope) {
 
-    private val prefs = context.getSharedPreferences("timeline", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(MONTHS_PREFS, Context.MODE_PRIVATE)
     private val _months = MutableStateFlow(emptyList<YearMonth>())
     val months: StateFlow<List<YearMonth>> = _months.asStateFlow()
     private val _scanning = MutableStateFlow(false)
@@ -33,7 +33,7 @@ class MonthIndex(context: Context, private val api: PhotosApi, private val scope
     /** Rescans the library of [account] (null when it isn't known), showing its cached months meanwhile. */
     fun refresh(account: String?) {
         job?.cancel()
-        key = account?.let { "months:$it" } ?: "months"
+        key = monthsKey(account)
         _months.value = cached()
         _scanning.value = true
         job = scope.launch {
@@ -72,6 +72,20 @@ class MonthIndex(context: Context, private val api: PhotosApi, private val scope
         prefs.edit().remove(key).apply()
     }
 
-    private fun cached(): List<YearMonth> =
-        prefs.getString(key, null)?.split(",")?.mapNotNull { runCatching { YearMonth.parse(it) }.getOrNull() }.orEmpty()
+    private fun cached(): List<YearMonth> = parseMonths(prefs.getString(key, null))
+}
+
+private const val MONTHS_PREFS = "timeline"
+
+/** The name the months of [account] are saved under; a common one when the account isn't known. */
+fun monthsKey(account: String?): String = account?.let { "months:$it" } ?: "months"
+
+/** The months in [saved], as [MonthIndex] writes them: "2026-12,2026-11,…". What can't be read is left out. */
+fun parseMonths(saved: String?): List<YearMonth> =
+    saved?.split(",")?.mapNotNull { runCatching { YearMonth.parse(it) }.getOrNull() }.orEmpty()
+
+/** The months [MonthIndex] last saved for [account], for code that runs without one (the photo frame). */
+fun savedMonths(context: Context, account: String?): List<YearMonth> {
+    val prefs = context.getSharedPreferences(MONTHS_PREFS, Context.MODE_PRIVATE)
+    return parseMonths(prefs.getString(monthsKey(account), null) ?: prefs.getString(monthsKey(null), null))
 }

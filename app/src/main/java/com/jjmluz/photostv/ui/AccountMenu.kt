@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +64,7 @@ fun AccountButton(
     onSwitch: (email: String) -> Unit,
     onAdd: () -> Unit,
     onSignOut: () -> Unit,
+    onFrame: () -> Unit,
     modifier: Modifier = Modifier,
     takeFocus: Boolean = false,
 ) {
@@ -90,6 +92,7 @@ fun AccountButton(
             otherAccounts,
             onSwitch = { open = false; onSwitch(it) },
             onAdd = { open = false; onAdd() },
+            onFrame = { open = false; onFrame() },
             onSignOut = { open = false; onSignOut() },
             onDismiss = { open = false },
         )
@@ -102,6 +105,7 @@ private fun AccountDialog(
     otherAccounts: List<Profile>,
     onSwitch: (email: String) -> Unit,
     onAdd: () -> Unit,
+    onFrame: () -> Unit,
     onSignOut: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -124,15 +128,25 @@ private fun AccountDialog(
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(12.dp))
-            // Focus starts on the first row, so a stray OK switches or adds rather than signs out.
-            otherAccounts.forEachIndexed { i, other ->
+            // Focus starts on the first row, so a stray OK opens the photo frame rather than signs out.
+            ListItem(
+                selected = false,
+                onClick = onFrame,
+                headlineContent = { Text(stringResource(R.string.photo_frame)) },
+                leadingContent = {
+                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.Slideshow, contentDescription = null)
+                    }
+                },
+                modifier = Modifier.focusRequester(focus),
+            )
+            otherAccounts.forEach { other ->
                 ListItem(
                     selected = false,
                     onClick = { other.email?.let(onSwitch) },
                     headlineContent = { Text(other.name ?: other.email.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     supportingContent = other.name?.let { { Text(other.email.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
                     leadingContent = { AccountPicture(other, 40.dp) },
-                    modifier = if (i == 0) Modifier.focusRequester(focus) else Modifier,
                 )
             }
             ListItem(
@@ -144,7 +158,6 @@ private fun AccountDialog(
                         Icon(Icons.Outlined.PersonAdd, contentDescription = null)
                     }
                 },
-                modifier = if (otherAccounts.isEmpty()) Modifier.focusRequester(focus) else Modifier,
             )
             Spacer(Modifier.height(12.dp))
             Button(onClick = onSignOut) { Text(stringResource(R.string.sign_out)) }
