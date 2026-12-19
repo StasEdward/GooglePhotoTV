@@ -131,9 +131,11 @@ open class PhotosApi(
     /** What Google Photos finds for [query], as its own search box would: things, places, dates, in any language. */
     open suspend fun search(query: String, pageId: String?): Page<MediaItem> {
         val data = rpc("EzkLib", JSONArray(listOf(query, null, pageId)))
-        val items = data.at(0).list().mapNotNull(::parseMediaItem)
-        // The words searched for stay out of the log.
-        Log.i("PhotosTV", "Search: ${items.size} on this page, more=${data.at(1).str() != null}")
+        val raw = data.at(0).list()
+        val items = raw.mapNotNull(::parseMediaItem)
+        // The words searched for stay out of the log. How many items came and how many could be read
+        // tell a search that found nothing from one whose answer has a shape not known here.
+        Log.i("PhotosTV", "Search: ${items.size} on this page (of ${raw.size} sent), more=${data.at(1).str() != null}")
         // An empty page that names a next one would be followed at once, and so on with no end.
         return Page(items = items, nextPageId = data.at(1).str()).endIfEmpty()
     }
