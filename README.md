@@ -6,6 +6,22 @@ photos at the TV's native resolution, 4K included. It's an unofficial, personal 
 endorsed by Google, and it relies on private Google endpoints (see
 [How it talks to Google Photos](#how-it-talks-to-google-photos)).
 
+## About this fork
+
+This is a fork of [jjmluz/photos-tv](https://github.com/jjmluz/photos-tv), which did all the hard
+work; everything below is the original README, adjusted where this fork differs. What's different:
+
+- **Russian**: both apps are translated into Russian.
+- **Phones before Android 17**: the phone app no longer asks for the local network permission on
+  Android versions that don't have it. There the request was refused outright, and sign-in ended
+  before the QR code could be scanned.
+- **No games provider**: the content provider that let other apps on the TV read People and photos
+  is removed. The TV app exports nothing to other apps.
+- **Region**: the sign-in requests send the region set on the TV instead of a fixed one.
+
+It's tested on a TCL TV running Android TV 14, signed in from a phone on Android 15. There are no
+prebuilt APKs here: build them as described under [Build](#build).
+
 | | |
 | --- | --- |
 | ![Sign-in screen with a QR code for the phone](docs/screenshots/sign-in.jpg) | ![Photos timeline, grouped by day](docs/screenshots/photos.jpg) |
@@ -116,6 +132,15 @@ You need Android Studio (its bundled JDK 21) and SDK platform 37.
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:assembleRelease
 ```
 
+Android Studio itself isn't required: a JDK 17 or later and the Android SDK (with `ANDROID_HOME`
+pointing at it) are enough. On Windows, from the repository folder, this builds both apps:
+
+```powershell
+.\gradlew.bat :app:assembleRelease :phone:assembleRelease
+```
+
+The APKs land in `app\build\outputs\apk\release\` and `phone\build\outputs\apk\release\`.
+
 The release build is minified. It's signed with the key named in `local.properties`, or with the
 debug key when there's none, which only installs over builds from the same machine:
 
@@ -134,7 +159,9 @@ JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradle
 
 GitHub Actions runs both on every push and pull request. Pushing a tag like `v1.2.3` builds both
 apps with that version, signed with the release key from the repository's secrets, and publishes
-them on the [Releases](https://github.com/jjmluz/photos-tv/releases) page.
+them on the repository's Releases page. That needs the `RELEASE_KEYSTORE_BASE64`,
+`RELEASE_KEYSTORE_PASSWORD` and `RELEASE_KEY_ALIAS` secrets, and a key whose certificate is named
+`CN=Photos TV`; this fork has none set, so it publishes no releases.
 
 The slideshow music needs a Jamendo API client id: register an app (free, non-commercial) at
 [devportal.jamendo.com](https://devportal.jamendo.com) and add it to `local.properties`, which stays
@@ -161,9 +188,12 @@ JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradle
 ## Install on your TV
 
 These steps are for Google TV (the menu names differ a little on other Android TV devices). Instead
-of building, you can download the APKs from the
+of building, you can download the original project's APKs from its
 [latest release](https://github.com/jjmluz/photos-tv/releases/latest) and install them with
-`adb install photos-tv-<version>.apk`.
+`adb install photos-tv-<version>.apk`; they don't have this fork's changes.
+
+On a TV connected by cable, **Wireless debugging** may switch itself back off. Turn on **USB
+debugging** instead, connect with `adb connect <tv-ip>:5555`, and accept the prompt on the TV.
 
 1. On the TV, go to **Settings → System → About** and press **Android TV OS build** 7 times to
    unlock developer options.
