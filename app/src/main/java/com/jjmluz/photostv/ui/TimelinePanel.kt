@@ -44,6 +44,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.jjmluz.photostv.AppLocale
+import com.jjmluz.photostv.ui.theme.FocusMint
 import java.time.YearMonth
 import kotlinx.coroutines.launch
 import java.time.format.TextStyle
@@ -271,7 +272,7 @@ private fun MonthRow(month: YearMonth, open: Boolean, isCurrent: Boolean, onClic
                         .padding(start = 4.dp)
                         .size(width = if (isCurrent) 20.dp else 8.dp, height = 3.dp)
                         .background(
-                            if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                            if (isCurrent) FocusMint else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                             CircleShape,
                         ),
                 )

@@ -8,36 +8,42 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Shapes
 import androidx.tv.material3.darkColorScheme
 
-// Material 3 dark tonal palette seeded from Google blue. Google TV has no wallpaper-based
-// dynamic color, so the scheme is fixed.
+/** Where the remote's focus is: a frame of this colour, and nothing else uses it but the current month. */
+val FocusMint = Color(0xFF9EF0D0)
+
+/** The selected section and other marks of "this one". */
+val Accent = Color(0xFF6F5BD6)
+
+// A fixed dark scheme: deep navy with a violet accent. Google TV has no wallpaper-based dynamic
+// color, so there is nothing to follow.
 private val Colors = darkColorScheme(
-    primary = Color(0xFFA8C7FA),
-    onPrimary = Color(0xFF062E6F),
-    primaryContainer = Color(0xFF0842A0),
-    onPrimaryContainer = Color(0xFFD3E3FD),
-    secondary = Color(0xFFBFC6DC),
-    onSecondary = Color(0xFF293041),
-    secondaryContainer = Color(0xFF3F4759),
-    onSecondaryContainer = Color(0xFFDBE2F9),
-    tertiary = Color(0xFFDDBCE0),
-    onTertiary = Color(0xFF3F2844),
-    tertiaryContainer = Color(0xFF573E5C),
-    onTertiaryContainer = Color(0xFFFAD8FD),
-    background = Color(0xFF131314),
-    onBackground = Color(0xFFE3E3E3),
-    surface = Color(0xFF131314),
-    onSurface = Color(0xFFE3E3E3),
-    surfaceVariant = Color(0xFF282A2C),
-    onSurfaceVariant = Color(0xFFC4C7C5),
-    inverseSurface = Color(0xFFE3E3E3),
-    inverseOnSurface = Color(0xFF303030),
-    border = Color(0xFF8E918F),
-    borderVariant = Color(0xFF444746),
+    primary = Color(0xFFB9A8FF),
+    onPrimary = Color(0xFF1B1446),
+    primaryContainer = Accent,
+    onPrimaryContainer = Color.White,
+    secondary = Color(0xFFC7C9EA),
+    onSecondary = Color(0xFF1D2047),
+    secondaryContainer = Color(0xFF2A2E5C),
+    onSecondaryContainer = Color.White,
+    tertiary = Color(0xFF9EF0D0),
+    onTertiary = Color(0xFF0D1028),
+    tertiaryContainer = Color(0xFF1F4A45),
+    onTertiaryContainer = Color(0xFFD3FBEA),
+    background = Color(0xFF0D1028),
+    onBackground = Color.White,
+    surface = Color(0xFF0D1028),
+    onSurface = Color.White,
+    surfaceVariant = Color(0xFF171A3A),
+    onSurfaceVariant = Color(0xB3FFFFFF),
+    inverseSurface = Color.White,
+    inverseOnSurface = Color(0xFF10122B),
+    border = Color(0xFF8A8DB5),
+    borderVariant = Color(0xFF2A2E5C),
     error = Color(0xFFF2B8B5),
     onError = Color(0xFF601410),
 )
 
-// Material You's rounder corners: tiles and cards use medium/large, pills use full rounding.
+// Tiles and cards use medium/large, pills use full rounding.
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),

@@ -53,6 +53,7 @@ import com.jjmluz.photostv.AppLocale
 import com.jjmluz.photostv.R
 import com.jjmluz.photostv.data.MediaItem
 import com.jjmluz.photostv.data.NotSignedInException
+import com.jjmluz.photostv.ui.theme.FocusMint
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -84,7 +85,7 @@ fun rememberViewerSizes(): ViewerSizes {
     }
 }
 
-val TileShape = RoundedCornerShape(16.dp)
+val TileShape = RoundedCornerShape(10.dp)
 
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier) {
@@ -166,19 +167,20 @@ fun ImageTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = TileShape,
+    focusedScale: Float = 1.05f,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = ClickableSurfaceDefaults.shape(shape),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = focusedScale),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
         ),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface), shape = shape),
+            focusedBorder = Border(BorderStroke(3.dp, FocusMint), shape = shape),
         ),
     ) {
         AsyncImage(

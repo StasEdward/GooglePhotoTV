@@ -45,6 +45,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.jjmluz.photostv.R
+import com.jjmluz.photostv.ui.theme.FocusMint
 import com.jjmluz.photostv.data.Profile
 import coil3.compose.AsyncImage
 
@@ -78,7 +79,7 @@ fun AccountButton(
             focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
         ),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface), shape = CircleShape),
+            focusedBorder = Border(BorderStroke(3.dp, FocusMint), shape = CircleShape),
         ),
     ) {
         Avatar(profile, 44.dp)
