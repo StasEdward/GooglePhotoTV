@@ -1,0 +1,181 @@
+package com.jjmluz.photostv.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Border
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Surface
+import androidx.tv.material3.Text
+import com.jjmluz.photostv.MainViewModel
+import com.jjmluz.photostv.R
+import com.jjmluz.photostv.Tab
+import com.jjmluz.photostv.ui.theme.FocusMint
+import kotlinx.coroutines.delay
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+/** Height of the top bar, which Home draws its picture under. */
+val TopBarHeight = 64.dp
+
+@get:StringRes
+private val Tab.label: Int
+    get() = when (this) {
+        Tab.Photos -> R.string.tab_photos
+        Tab.Albums -> R.string.tab_albums
+        Tab.Favorites -> R.string.tab_favorites
+        Tab.People -> R.string.tab_people
+    }
+
+private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")
+
+/**
+ * The sections along the top, with the clock and the account at the end. Moving focus along the
+ * sections switches page; a click re-selects the current one, which leaves an open album or person.
+ * With [transparent] the bar has no background of its own, for a page that draws under it.
+ */
+@Composable
+fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifier) {
+    val tabs = Tab.entries
+    val selected = tabs.indexOf(vm.tab)
+    val requesters = remember { tabs.map { FocusRequester() } }
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(TopBarHeight)
+            .background(
+                // Over a picture, a shade keeps the labels readable; elsewhere the page's own colour.
+                if (transparent) Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent))
+                else Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)),
+            )
+            // Nothing is above the top bar, so Up there reloads the library instead.
+            .onKeyEvent { event ->
+                val up = event.key == Key.DirectionUp && event.type == KeyEventType.KeyDown
+                if (up && event.nativeKeyEvent.repeatCount == 0) vm.refresh()
+                up
+            }
+            .padding(horizontal = 28.dp),
+    ) {
+        Icon(
+            Icons.Outlined.PhotoLibrary,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.align(Alignment.CenterStart).size(30.dp),
+        )
+        Row(
+            // Coming up from the page, land on the current section rather than the nearest one.
+            Modifier.align(Alignment.Center).focusRestorer(requesters[selected]).focusGroup(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEachIndexed { i, tab ->
+                SectionLabel(
+                    text = stringResource(tab.label),
+                    selected = i == selected,
+                    onClick = { vm.select(tab) },
+                    modifier = Modifier
+                        .focusRequester(requesters[i])
+                        // Switch as focus moves along the row.
+                        .onFocusChanged { if (it.isFocused && vm.tab != tab) vm.select(tab) },
+                )
+            }
+        }
+        Row(
+            Modifier.align(Alignment.CenterEnd),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Clock()
+            AccountButton(
+                vm.profile,
+                otherAccounts = vm.otherAccounts,
+                onSwitch = vm::switchAccount,
+                onAdd = vm::addAccount,
+                onSignOut = vm::signOut,
+                takeFocus = vm.refocusAccount.also { vm.refocusAccount = false },
+            )
+        }
+    }
+}
+
+/** A section's name: bold over a white line when it is the one showing, framed while focused. */
+@Composable
+private fun SectionLabel(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(10.dp)
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = ClickableSurfaceDefaults.shape(shape),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.Transparent,
+            focusedContainerColor = Color.White.copy(alpha = 0.08f),
+            pressedContainerColor = Color.White.copy(alpha = 0.16f),
+            contentColor = if (selected) Color.White else Color.White.copy(alpha = 0.82f),
+            focusedContentColor = Color.White,
+            pressedContentColor = Color.White,
+        ),
+        border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(3.dp, FocusMint), shape = shape)),
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).width(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            Box(
+                Modifier
+                    .padding(top = 5.dp)
+                    .fillMaxWidth()
+                    .height(2.5.dp)
+                    .background(if (selected) Color.White else Color.Transparent, RoundedCornerShape(2.dp)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Clock() {
+    var now by remember { mutableStateOf(LocalTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = LocalTime.now()
+            // Wake just after the minute turns.
+            delay(60_000 - System.currentTimeMillis() % 60_000 + 50)
+        }
+    }
+    Text(now.format(ClockFormat), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+}

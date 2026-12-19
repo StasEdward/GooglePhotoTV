@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
-import com.jjmluz.photostv.ui.HomeScreen
+import com.jjmluz.photostv.ui.MainScreen
 import com.jjmluz.photostv.ui.LoadingScreen
 import com.jjmluz.photostv.ui.MessageScreen
 import com.jjmluz.photostv.ui.SignInScreen
@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                             } else if (viewer != null) {
                                 ViewerScreen(viewer, locationOf = vm::locationOf, onClose = vm::closeViewer)
                             } else {
-                                HomeScreen(vm)
+                                MainScreen(vm)
                                 BackHandler { if (!vm.back()) finish() }
                             }
                         }
