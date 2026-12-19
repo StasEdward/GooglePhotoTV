@@ -98,6 +98,14 @@ class MainActivity : ComponentActivity() {
 
     /** Runs [then] once the app may connect to the TV over the home network. */
     private fun withLocalNetwork(then: () -> Unit) {
+        // Before Android 17 the permission doesn't exist: there is nothing to ask, and a request
+        // for it is refused outright, which would end the sign-in before it starts.
+        val known = runCatching { packageManager.getPermissionInfo(Manifest.permission.ACCESS_LOCAL_NETWORK, 0) }.isSuccess
+        if (!known) {
+            Log.i(TAG, "Local network permission: not on this Android, nothing to ask")
+            then()
+            return
+        }
         afterPermission = then
         localNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
     }
