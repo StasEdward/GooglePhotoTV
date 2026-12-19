@@ -68,6 +68,7 @@ class PhotosTvApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         pickAppLocale(resources.configuration)
+        demoBars(this)
         pairing.start()
     }
 
