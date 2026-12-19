@@ -40,6 +40,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -48,7 +49,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,7 +69,10 @@ import com.jjmluz.photostv.HERO_PLAY
 import com.jjmluz.photostv.MainViewModel
 import com.jjmluz.photostv.R
 import com.jjmluz.photostv.data.Album
+import com.jjmluz.photostv.Slide
+import com.jjmluz.photostv.recentCards
 import com.jjmluz.photostv.showcaseAlbums
+import com.jjmluz.photostv.showcaseSlide
 import com.jjmluz.photostv.ui.theme.FocusMint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -82,17 +85,14 @@ private const val SHOWCASE_FADE_MS = 700
 /** How many cards a row shows at most. */
 private const val ROW_CARDS = 15
 
-/** The showcase's share of the page: the first row's title starts right under it. */
-private val ShowcaseHeight = 338.dp
-private val ShowcaseButtonsTop = 245.dp
-private val ShowcaseTextTop = 64.dp
+/** The showcase, measured from under the top bar: the first row starts right below it. */
+private val ShowcaseHeight = 274.dp
+private val ShowcaseButtonsTop = 181.dp
+private val ShowcaseTextTop = 0.dp
 
 private val RowCardWidth = 190.dp
 private val RowCardHeight = 140.dp
 private val PersonCardSize = 104.dp
-
-/** What the showcase is showing: an album, or just a picture when the library has no album to show. */
-private class Slide(val key: String, val imageUrl: String?, val album: Album?)
 
 /**
  * Home: a showcase that fills the screen with one album after another, with buttons to play it or
@@ -107,11 +107,7 @@ fun HomeTab(vm: MainViewModel) {
     // No album to show: the newest photo instead, once it's known that there are no albums.
     val newest = photos.items.firstOrNull { !it.isVideo } ?: photos.items.firstOrNull()
     val albumsSettled = albums.items.isNotEmpty() || albums.endReached || albums.error != null
-    val slide = when {
-        showcase.isNotEmpty() -> showcase[vm.showcaseIndex % showcase.size].let { Slide(it.key, it.coverUrl(1920, 1080), it) }
-        albumsSettled && newest != null -> Slide(newest.key, newest.fullUrl(1920, 1080), null)
-        else -> null
-    }
+    val slide = showcaseSlide(showcase, vm.showcaseIndex, albumsSettled, newest)
     if (slide == null) {
         val failure = albums.error ?: photos.error
         when {
@@ -160,7 +156,9 @@ fun HomeTab(vm: MainViewModel) {
         Crossfade(slide, animationSpec = tween(SHOWCASE_FADE_MS), label = "showcase") { shown -> ShowcaseBackdrop(shown) }
         // Scrolled down to the rows, the picture steps back behind them.
         Box(Modifier.fillMaxSize().background(background.copy(alpha = if (vm.homeScrolled) 0.9f else 0f)))
-        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+        // The scrolling part starts under the top bar: a container that reaches behind the bar is not
+        // "below" it, and Down from the bar would find nothing to go to.
+        Column(Modifier.fillMaxSize().padding(top = TopBarHeight).verticalScroll(scroll)) {
             Box(Modifier.fillMaxWidth().height(ShowcaseHeight)) {
                 Crossfade(slide, animationSpec = tween(SHOWCASE_FADE_MS), label = "showcase text") { shown -> ShowcaseText(shown) }
                 Row(
@@ -175,7 +173,11 @@ fun HomeTab(vm: MainViewModel) {
                             val album = slide.album
                             if (album != null) vm.playAlbum(album, HERO_PLAY) else vm.openViewerFromHome(vm.photos, 0, HERO_PLAY, slideshow = true)
                         },
-                        modifier = Modifier.focusRequester(playFocus).onFocusChanged {
+                        // Nothing is beside the buttons: Left and Right stay put rather than leap to the top bar.
+                        modifier = Modifier.focusRequester(playFocus).focusProperties {
+                            left = FocusRequester.Cancel
+                            if (slide.album == null) right = FocusRequester.Cancel
+                        }.onFocusChanged {
                             playFocused = it.isFocused
                             vm.homeFocusedKey = trackFocus(vm.homeFocusedKey, HERO_PLAY, it.isFocused)
                         },
@@ -186,7 +188,7 @@ fun HomeTab(vm: MainViewModel) {
                             icon = null,
                             primary = false,
                             onClick = { vm.openAlbumFromHome(album, HERO_OPEN) },
-                            modifier = Modifier.focusRequester(openFocus).onFocusChanged {
+                            modifier = Modifier.focusRequester(openFocus).focusProperties { right = FocusRequester.Cancel }.onFocusChanged {
                                 openFocused = it.isFocused
                                 vm.homeFocusedKey = trackFocus(vm.homeFocusedKey, HERO_OPEN, it.isFocused)
                             },
@@ -208,11 +210,13 @@ private fun HomeRows(vm: MainViewModel, scroll: ScrollState) {
     val favorites by vm.favorites.feed.state.collectAsStateWithLifecycle()
     val photos by vm.photos.feed.state.collectAsStateWithLifecycle()
     val months by vm.months.months.collectAsStateWithLifecycle()
+    val scanning by vm.months.scanning.collectAsStateWithLifecycle()
     val memories by vm.onThisDay.memories.collectAsStateWithLifecycle()
 
-    // This day in earlier years is looked up last, once the rows that cost nothing extra are in.
+    // This day in earlier years is looked up last: once the rows that cost nothing extra are in, and
+    // once the months are known, so that its requests don't run alongside that scan's.
     val othersIn = !albums.loading && !people.loading && !favorites.loading && !photos.loading
-    LaunchedEffect(months, othersIn) { if (othersIn) vm.onThisDay.load(LocalDate.now(), months) }
+    LaunchedEffect(months, scanning, othersIn) { if (othersIn && !scanning) vm.onThisDay.load(LocalDate.now(), months) }
 
     HomeRow(vm, scroll, stringResource(R.string.row_on_this_day), "memory", memories, { it.date.toString() }) { memory, _, modifier ->
         val first = memory.items.first()
@@ -269,7 +273,7 @@ private fun HomeRows(vm: MainViewModel, scroll: ScrollState) {
             item.durationMs?.let { VideoBadge(it, Modifier.align(Alignment.BottomEnd)) }
         }
     }
-    HomeRow(vm, scroll, stringResource(R.string.row_recent), "recent", photos.items.take(ROW_CARDS), { it.key }) { item, index, modifier ->
+    HomeRow(vm, scroll, stringResource(R.string.row_recent), "recent", recentCards(photos.items, photos.atTop, ROW_CARDS), { it.key }) { item, index, modifier ->
         ImageTile(
             url = item.thumbnailUrl(THUMB_PX),
             onClick = { vm.openViewerFromHome(vm.photos, index, "recent:${item.key}") },
@@ -283,7 +287,7 @@ private fun HomeRows(vm: MainViewModel, scroll: ScrollState) {
 
 /**
  * A titled row of cards. Each card is named "[prefix]:key", which is what the view model asks for
- * to return focus to it. Taking focus, a row scrolls the page so that it sits under the top bar.
+ * to return focus to it. Taking focus, a row scrolls the page so that it sits at the top, under the top bar.
  */
 @Composable
 private fun <T> HomeRow(
@@ -299,7 +303,6 @@ private fun <T> HomeRow(
     val scope = rememberCoroutineScope()
     val state = rememberLazyListState()
     var top by remember { mutableIntStateOf(0) }
-    val barHeight = with(LocalDensity.current) { TopBarHeight.roundToPx() }
 
     // The card to return to may be off to the side: bring it into the row first.
     val restoreKey = vm.homeRestoreKey
@@ -340,7 +343,7 @@ private fun <T> HomeRow(
                                 // Focus first scrolls just far enough to show the card. Start after
                                 // that has begun, so this scroll is the one that finishes.
                                 repeat(2) { withFrameNanos { } }
-                                scroll.animateScrollTo((top - barHeight).coerceAtLeast(0))
+                                scroll.animateScrollTo(top)
                             }
                         }
                     },

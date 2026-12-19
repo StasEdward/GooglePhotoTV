@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -124,8 +124,9 @@ fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifie
                     }
                     true
                 }
-                // Coming up from the page, land on the current section rather than the nearest one.
-                .focusRestorer(requesters[selected])
+                // Coming into the row, land on the section that is showing: not the nearest label,
+                // nor the one focus was on last, since the section also changes away from the bar.
+                .focusProperties { onEnter = { requesters[selected].requestFocus() } }
                 .focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,

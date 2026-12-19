@@ -146,6 +146,23 @@ private const val KEN_BURNS_ZOOM = 0.08f
 fun ViewerScreen(viewer: Viewer, locationOf: suspend (MediaItem) -> String?, onClose: (lastKey: String?) -> Unit) {
     val state by viewer.grid.feed.state.collectAsStateWithLifecycle()
     val items = state.items
+    // Opened on a list that is still loading (an album played from Home): say so rather than show
+    // a black screen, and leave if it turns out there is nothing to show.
+    if (items.isEmpty()) {
+        val error = state.error
+        when {
+            error != null -> MessageScreen(
+                stringResource(R.string.load_failed),
+                error.message ?: error.toString(),
+                stringResource(R.string.retry),
+                viewer.grid.feed::refresh,
+            )
+            state.endReached -> LaunchedEffect(Unit) { onClose(null) }
+            else -> LoadingScreen()
+        }
+        BackHandler { onClose(null) }
+        return
+    }
     var index by remember { mutableIntStateOf(viewer.startIndex) }
     var overlay by remember { mutableStateOf(false) }
     var slideshow by remember { mutableStateOf(false) }

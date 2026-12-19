@@ -53,3 +53,26 @@ fun firstPhotoIndex(items: List<MediaItem>, from: Int): Int? =
 const val HERO_PREFIX = "hero-"
 const val HERO_PLAY = "hero-play"
 const val HERO_OPEN = "hero-open"
+
+/**
+ * What Home's showcase is showing: an album, or just a picture when the library has no album to
+ * show. A data class, so that the same album again is the same slide and nothing fades.
+ */
+data class Slide(val key: String, val imageUrl: String?, val album: Album?)
+
+/**
+ * The showcase's slide: the album at [index] of [showcase], going round; with no album to show,
+ * the [newest] photo, but only once it is known that there are no albums ([albumsSettled]).
+ */
+fun showcaseSlide(showcase: List<Album>, index: Int, albumsSettled: Boolean, newest: MediaItem?): Slide? = when {
+    showcase.isNotEmpty() -> showcase[index.mod(showcase.size)].let { Slide(it.key, it.coverUrl(1920, 1080), it) }
+    albumsSettled && newest != null -> Slide(newest.key, newest.fullUrl(1920, 1080), null)
+    else -> null
+}
+
+/**
+ * The cards of Home's "Recent" row. The library's list is a window that a month jump moves into
+ * the past: unless it starts at the newest photo ([atTop]), what it holds isn't recent.
+ */
+fun recentCards(items: List<MediaItem>, atTop: Boolean, limit: Int = 15): List<MediaItem> =
+    if (atTop) items.take(limit) else emptyList()

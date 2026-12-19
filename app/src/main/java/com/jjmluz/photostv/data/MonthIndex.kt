@@ -24,6 +24,9 @@ class MonthIndex(context: Context, private val api: PhotosApi, private val scope
     private val prefs = context.getSharedPreferences("timeline", Context.MODE_PRIVATE)
     private val _months = MutableStateFlow(emptyList<YearMonth>())
     val months: StateFlow<List<YearMonth>> = _months.asStateFlow()
+    private val _scanning = MutableStateFlow(false)
+    /** Whether the library is being gone through right now, a request per month. */
+    val scanning: StateFlow<Boolean> = _scanning.asStateFlow()
     private var job: Job? = null
     private var key = "months"
 
@@ -32,6 +35,7 @@ class MonthIndex(context: Context, private val api: PhotosApi, private val scope
         job?.cancel()
         key = account?.let { "months:$it" } ?: "months"
         _months.value = cached()
+        _scanning.value = true
         job = scope.launch {
             val cached = _months.value
             val found = ArrayList<YearMonth>()
@@ -53,6 +57,9 @@ class MonthIndex(context: Context, private val api: PhotosApi, private val scope
                 throw e
             } catch (e: Exception) {
                 Log.w("PhotosTV", "Timeline month scan failed", e)
+            } finally {
+                // A scan that a newer one replaced leaves the flag to that one.
+                if (job === coroutineContext[Job]) _scanning.value = false
             }
         }
     }
@@ -60,6 +67,7 @@ class MonthIndex(context: Context, private val api: PhotosApi, private val scope
     /** Forgets the months of the account last refreshed. */
     fun clear() {
         job?.cancel()
+        _scanning.value = false
         _months.value = emptyList()
         prefs.edit().remove(key).apply()
     }

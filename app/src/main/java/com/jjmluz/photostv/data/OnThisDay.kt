@@ -70,6 +70,11 @@ class OnThisDay(private val api: PhotosApi, private val scope: CoroutineScope) {
                     }
                 } catch (e: CancellationException) {
                     throw e
+                } catch (e: RateLimitedException) {
+                    // Google wants a rest: stop asking, and leave this year for the next time.
+                    asked -= date
+                    Log.w("PhotosTV", "On this day: stopped at $date: ${e.message}")
+                    break
                 } catch (e: Exception) {
                     // A year that can't be had is a year without a card.
                     Log.w("PhotosTV", "On this day: $date failed: ${e.message}")

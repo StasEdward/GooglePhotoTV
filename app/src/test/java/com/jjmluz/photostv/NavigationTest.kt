@@ -58,4 +58,28 @@ class NavigationTest {
         assertNull(firstPhotoIndex(items, 2))
         assertNull(firstPhotoIndex(emptyList(), 0))
     }
+
+    @Test
+    fun `the same album gives an equal slide, so the showcase does not fade to itself`() {
+        val albums = listOf(Album("a", "t", "u", 1, null))
+        assertEquals(showcaseSlide(albums, 0, albumsSettled = true, newest = null), showcaseSlide(albums, 0, albumsSettled = true, newest = null))
+        assertEquals("a", showcaseSlide(albums, 5, albumsSettled = true, newest = null)?.key)
+    }
+
+    @Test
+    fun `without albums the showcase is the newest photo, once albums are known to be none`() {
+        val photo = MediaItem("p", "u", 1, 1, 0, 0, null)
+        assertNull(showcaseSlide(emptyList(), 0, albumsSettled = false, newest = photo))
+        val slide = showcaseSlide(emptyList(), 0, albumsSettled = true, newest = photo)
+        assertEquals("p", slide?.key)
+        assertNull(slide?.album)
+        assertNull(showcaseSlide(emptyList(), 0, albumsSettled = true, newest = null))
+    }
+
+    @Test
+    fun `recent is empty unless the library is showing from its newest photo`() {
+        val items = (1..20).map { MediaItem("p$it", "u", 1, 1, 0, 0, null) }
+        assertEquals(15, recentCards(items, atTop = true).size)
+        assertEquals(emptyList<MediaItem>(), recentCards(items, atTop = false))
+    }
 }
