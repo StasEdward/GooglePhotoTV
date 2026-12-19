@@ -133,6 +133,21 @@ adb shell settings delete secure screensaver_components
 
 When the screensaver starts and when the screen goes dark after it are the TV's own settings (its
 screensaver and energy-saving options); the app doesn't change them. Any key ends the screensaver.
+It doesn't start over an app that is playing video: such an app keeps the screen on, and the TV
+respects that for any screensaver.
+
+**On a TCL TV** the screensaver also needs the app to be allowed to start by itself. TCL's firmware
+has an auto-start manager that otherwise refuses to let the system wake a third-party app: the TV
+then only dims its screen where the screensaver should be, and the system log says `forbid bind
+service … FrameDream`. Allow it from the computer, or in the TV's Safety Guard app:
+
+```bash
+adb shell appops set com.jjmluz.photostv AUTO_START allow
+```
+
+There is no command that starts the screensaver for a look (the usual one needs root, and the
+system's own shortcut does nothing on this TV): leave the TV idle on its home screen, 10 minutes
+by default, or use **Photo frame** in the app.
 
 It asks Google Photos for little: a request for each album it shows (one every few minutes) and,
 for the place, one for each photo. If Google asks it to slow down, it stops asking for places and
