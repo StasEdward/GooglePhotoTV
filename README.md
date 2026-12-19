@@ -53,13 +53,16 @@ original project's design; this fork's screens look different (see above).</sub>
   phone app does the same with the phone's language
 - **Sections**: Home, Photos, Albums, Favorites, People and Search (the magnifier) along the top,
   with a clock; left and right along them switch page
-- **Search**: **Speak** opens the TV's voice input and searches for what it heard; the words next
-  to it open the keyboard (its search key searches, Back or Up/Down leaves without searching;
-  searching for nothing ends the search).
-  The search goes to Google Photos as typed, in any language: things, places, dates. Under the
-  line are the searches made lately on this TV (the last eight, kept on the TV per account, with a
-  **Clear** button after them that forgets them all), the
-  albums whose name has the words in it, and the photos found
+- **Search**: **Speak** listens and searches for what it heard; the words next to it open the
+  keyboard, with the last search selected so that typing replaces it. The keyboard's search key
+  searches; Back, or Up/Down, leaves without searching; searching for nothing ends the search.
+  The search goes to Google Photos as said or typed, in any language: things, places, dates.
+  Under the line are the searches made lately on this TV (the last eight, kept on the TV per
+  account; **Clear** after them forgets them all), the albums whose name has the words in it,
+  and the photos found. Listening is done by Google's speech recognition, in a window of its own.
+  Where two apps on the TV offer to listen the app picks one itself: Android TV's own voice
+  search shows what it heard but doesn't hand it back to the app that asked, so it is used only
+  when there is nothing else. A TV with nothing to listen with has no **Speak** button
 - **Account**: your Google account picture at the top right, past the tabs; select it to see the
   account, switch to another account signed in on the TV, add one ("Add another account", which
   shows the QR code for the phone again; Back cancels) or sign out. Signing out removes only the
@@ -67,7 +70,8 @@ original project's design; this fork's screens look different (see above).</sub>
 - **Back**: on a list, moves focus back to its first item (the newest photo, the first album or
   person); pressed again there, it goes to Home. On Home it goes from the rows to the showcase,
   and from the showcase it exits the app. An album, person or photo opened from Home returns to
-  the card or button it was opened from
+  the card or button it was opened from. An album found by a search
+  returns to that search, and from the search Back goes to its first result, then to Home
 - **Photos**: your whole library as a timeline, grouped by day, newest first
 - **Timeline**: on Photos, moving right past the last column opens a list of years and months
   (a side menu). Up/down pick a month, OK jumps there; the grid then fills in
@@ -110,9 +114,11 @@ original project's design; this fork's screens look different (see above).</sub>
   slideshow; the track and its artist show for a few seconds when it starts. With the music off,
   music already playing in another app (say Spotify) carries on under the slideshow
 
-The TV keeps each account's master token (encrypted), the slideshow settings, the timeline's month list
-and Coil's image cache (up to 768 MB on disk). Signing out deletes that account's token and clears the
-image cache.
+The TV keeps each account's master token (encrypted), its recent searches and the photo frame's
+place in its albums, the slideshow settings, the timeline's month list and Coil's image cache (up
+to 768 MB on disk). Signing out deletes that account's token, its recent searches and the photo
+frame's place, and clears the image cache. The app only reads the library: it changes nothing in
+Google Photos.
 
 ## Photo frame
 
@@ -176,6 +182,14 @@ Picker API. So this app uses the same private `batchexecute` RPC endpoint that p
 | Album contents | `snAcKc` |
 | People | `yQelMe` with `[pageToken, null, null, [[1, null, 1]]]` |
 | A person's photos | `EzkLib` (search) with `["", [[1, personId, 0, 0]], pageToken]` |
+| Favorites | `EzkLib` with `["Favorites", [[5, "8", 0, 9]], pageToken]` |
+| Search | `EzkLib` with `[query, null, pageToken]` |
+| Where a photo was taken | `fDcn4b` |
+
+Favorites and search are this fork's. The favorites request answers one page and refuses the next,
+which the app takes as the end of the list; a search pages on normally. When Google refuses a
+request for being asked too much, the app waits (5 seconds, then 10) and after a third refusal
+shows the error instead of asking on.
 
 Signing in is done from a phone. Google blocks every route on the TV itself for a third-party app:
 its normal sign-in page refuses WebViews, and the device sign-in flow requires a Play Services
@@ -227,7 +241,8 @@ Lint and the unit tests (no device needed):
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew lintDebug testDebugUnitTest
 ```
 
-GitHub Actions runs both on every push and pull request. Pushing a tag like `v1.2.3` builds both
+GitHub Actions runs both on every push to `main` and on every pull request, on JDK 21. Pushing a
+tag like `v1.2.3` builds both
 apps with that version, signed with the release key from the repository's secrets, and publishes
 them on the repository's Releases page. That needs the `RELEASE_KEYSTORE_BASE64`,
 `RELEASE_KEYSTORE_PASSWORD` and `RELEASE_KEY_ALIAS` secrets, and a key whose certificate is named
@@ -243,7 +258,8 @@ jamendo.clientId=<your client id>
 
 On an emulator (for example the Google TV AVD), the debug build skips sign-in and shows a made-up
 library with images from picsum.photos, so the UI can be tried without a Google session
-(`app/src/debug/.../Demo.kt`). Release builds, and debug builds on a real TV, always use Google Photos.
+(`app/src/debug/.../Demo.kt`). There, the first search for `fail` fails, to show the error page
+and its Retry. Release builds, and debug builds on a real TV, always use Google Photos.
 
 ```bash
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:installDebug
