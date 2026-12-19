@@ -32,8 +32,10 @@ class FrameActivity : ComponentActivity() {
     }
 
     /** Any key closes the frame, as it would a screensaver. The key that opened it is still on its way up: only presses count. */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) finish()
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.repeatCount == 0) finish()
         return true
     }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = true
 }
