@@ -265,7 +265,7 @@ keytool -genkeypair -keystore "$HOME\photostv-release.keystore" -storetype PKCS1
 ```
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\photostv-release.keystore")) | gh secret set RELEASE_KEYSTORE_BASE64 --repo StasEdward/GooglePhotoTV
+gh secret set RELEASE_KEYSTORE_BASE64 --repo StasEdward/GooglePhotoTV --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\photostv-release.keystore")))
 ```
 
 ```powershell
