@@ -19,6 +19,7 @@ import com.jjmluz.photostv.data.OnThisDay
 import com.jjmluz.photostv.data.Page
 import com.jjmluz.photostv.data.Person
 import com.jjmluz.photostv.data.Profile
+import com.jjmluz.photostv.data.endOnRefusal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -118,7 +119,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var openAlbum by mutableStateOf<AlbumPage?>(null)
         private set
 
-    val favorites = MediaGrid(Feed(viewModelScope, MediaItem::key, api::favorites))
+    val favorites = MediaGrid(Feed(viewModelScope, MediaItem::key, fetch = { endOnRefusal(it, api::favorites) }))
 
     val people = Feed(viewModelScope, Person::key, fetch = api::people)
     val peopleGridState = LazyGridState()

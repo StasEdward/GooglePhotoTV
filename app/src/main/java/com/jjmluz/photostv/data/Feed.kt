@@ -146,3 +146,21 @@ class Feed<T>(
         }
     }
 }
+
+/**
+ * Fetches a page of a list whose later pages the server may refuse. Google Photos gives a short
+ * list of favorites a continuation token and then rejects the request made with it: for such a
+ * list, a refused later page is its end. The first page failing is a failure, and so is being
+ * told to slow down or to sign in again, which say nothing about the list.
+ */
+suspend fun <T> endOnRefusal(pageId: String?, fetch: suspend (pageId: String?) -> Page<T>): Page<T> {
+    if (pageId == null) return fetch(null)
+    return try {
+        fetch(pageId)
+    } catch (e: RateLimitedException) {
+        throw e
+    } catch (e: java.io.IOException) {
+        Log.i("PhotosTV", "A later page was refused, taken as the end of the list: ${e.message?.take(80)}")
+        Page(emptyList(), null)
+    }
+}
