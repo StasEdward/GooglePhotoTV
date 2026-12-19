@@ -1,0 +1,95 @@
+<resources>
+    <string name="app_name">Фото</string>
+
+    <!-- Вкладки -->
+    <string name="tab_photos">Фото</string>
+    <string name="tab_albums">Альбомы</string>
+    <string name="tab_people">Люди</string>
+
+    <!-- Вход -->
+    <string name="sign_in">Вход</string>
+    <string name="add_account">Добавить аккаунт</string>
+    <string name="sign_in_step_phone">На телефоне откройте приложение «Фото ТВ» и отсканируйте этот код.</string>
+    <string name="sign_in_step_account">Войдите в аккаунт Google. Телевизор получит собственный сеанс и будет продлевать его сам.</string>
+    <string name="sign_in_no_network">Телевизор не подключён к сети.</string>
+    <string name="sign_in_waiting">Ожидание телефона…</string>
+    <string name="sign_in_waiting_cancel">Ожидание телефона… Нажмите «Назад» для отмены.</string>
+    <string name="sign_in_qr">QR-код для подключения</string>
+
+    <!-- Аккаунт -->
+    <string name="sign_out">Выйти</string>
+    <string name="google_account">Аккаунт Google</string>
+
+    <!-- Ошибки и пустые страницы -->
+    <string name="auth_failed">Не удалось связаться с Google Фото</string>
+    <string name="auth_failed_back">Нажмите «Назад», чтобы войти снова.</string>
+    <string name="retry">Повторить</string>
+    <string name="session_expired">Сеанс истёк</string>
+    <string name="session_expired_message">Войдите в Google Фото снова.</string>
+    <string name="load_failed">Не удалось загрузить</string>
+    <string name="photos_empty">Здесь пока пусто</string>
+    <string name="photos_empty_message">Здесь появятся фото и видео из вашей резервной копии.</string>
+    <string name="albums_empty">Нет альбомов</string>
+    <string name="albums_empty_message">Здесь появятся альбомы, созданные в Google Фото.</string>
+    <string name="album_untitled">Без названия</string>
+    <string name="people_empty">Нет людей</string>
+    <string name="people_empty_message">Здесь появятся люди и питомцы, которых распознал Google Фото.</string>
+    <string name="person_unnamed">Без имени</string>
+    <plurals name="item_count">
+        <item quantity="one">%d объект</item>
+        <item quantity="few">%d объекта</item>
+        <item quantity="many">%d объектов</item>
+        <item quantity="other">%d объекта</item>
+    </plurals>
+
+    <!-- Лента -->
+    <string name="today">Сегодня</string>
+    <string name="yesterday">Вчера</string>
+
+    <!-- Просмотр -->
+    <string name="play">Воспроизвести</string>
+    <string name="video_paused">Пауза</string>
+    <string name="video_playing">Воспроизведение</string>
+    <string name="video_unplayable">Не удаётся воспроизвести это видео</string>
+
+    <!-- Слайд-шоу -->
+    <string name="slideshow">Слайд-шоу</string>
+    <string name="slideshow_start">Начать слайд-шоу</string>
+    <string name="slideshow_resume">Продолжить слайд-шоу</string>
+    <string name="slideshow_from_here">С этого фото</string>
+    <string name="slideshow_pick_photo">Выберите фото: видео в слайд-шоу не входят</string>
+    <string name="slideshow_duration">Время показа фото</string>
+    <plurals name="slideshow_seconds">
+        <item quantity="one">%d секунда</item>
+        <item quantity="few">%d секунды</item>
+        <item quantity="many">%d секунд</item>
+        <item quantity="other">%d секунды</item>
+    </plurals>
+    <string name="slideshow_mode">Режим</string>
+    <string name="slideshow_music">Фоновая музыка</string>
+    <string name="slideshow_music_needs_key">Нужен ключ Jamendo</string>
+    <string name="slideshow_status">Слайд-шоу · %d с на фото</string>
+    <string name="slideshow_paused">Слайд-шоу на паузе</string>
+    <string name="music_load_failed">Не удалось загрузить музыку</string>
+
+    <string name="mode_static">Статичный</string>
+    <string name="mode_static_detail">Фото сменяются по одному, без движения</string>
+    <string name="mode_dynamic">Динамичный</string>
+    <string name="mode_dynamic_detail">Плавные переходы и медленное приближение каждого фото</string>
+
+    <string name="music_off">Выкл.</string>
+    <string name="music_off_detail">Музыка из другого приложения продолжит играть</string>
+    <string name="music_calm">Спокойная</string>
+    <string name="music_calm_detail">Мягкая инструментальная музыка</string>
+    <string name="music_happy">Бодрая</string>
+    <string name="music_happy_detail">Живая инструментальная музыка</string>
+
+    <!-- Кнопки пульта и их действия -->
+    <string name="key_back">Назад</string>
+    <string name="key_ok_held">Удерживайте OK</string>
+    <string name="hint_pause">пауза</string>
+    <string name="hint_end">завершить</string>
+    <string name="hint_resume">продолжить</string>
+    <string name="hint_prev_next">предыдущее / следующее фото</string>
+    <string name="hint_options">параметры</string>
+</resources>

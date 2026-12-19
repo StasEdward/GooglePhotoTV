@@ -19,7 +19,7 @@ endorsed by Google, and it relies on private Google endpoints (see
 
 <sub>Screenshots from the emulator's demo library, with images from picsum.photos.</sub>
 
-- **Languages**: English, Portuguese (European), Spanish, French and German, picked from the TV's
+- **Languages**: English, Portuguese (European), Spanish, French, German and Russian, picked from the TV's
   system language (or the app's own language setting, where Android offers one); any other language
   gets English. Dates, month names and the video player's controls follow the same language. The
   phone app does the same with the phone's language
@@ -183,7 +183,8 @@ adb connect <tv-ip>:<debug-port>
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:installRelease
 ```
 
-The app shows up under **Apps** on the Google TV home screen as **Photos** (**Fotos** in Portuguese, Spanish and German).
+The app shows up under **Apps** on the Google TV home screen as **Photos** (**Fotos** in Portuguese,
+Spanish and German, **Фото** in Russian; the launcher banner still reads "Photos" in Russian).
 
 Install the phone app the same way, with wireless debugging on the phone, or copy
 `phone/build/outputs/apk/release/phone-release.apk` to it and open the file:
@@ -192,7 +193,7 @@ Install the phone app the same way, with wireless debugging on the phone, or cop
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :phone:installRelease
 ```
 
-It shows up as **Photos TV** (**Fotos TV** in Portuguese, Spanish and German).
+It shows up as **Photos TV** (**Fotos TV** in Portuguese, Spanish and German, **Фото ТВ** in Russian).
 
 ## Sign in
 

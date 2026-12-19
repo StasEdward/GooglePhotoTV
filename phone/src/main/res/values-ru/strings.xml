@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Фото ТВ</string>
+    <string name="start_title">Вход на телевизоре</string>
+    <string name="start_message">Откройте приложение «Фото» на телевизоре и отсканируйте QR-код на экране.</string>
+    <string name="scan">Сканировать QR-код</string>
+    <string name="sending">Выполняется вход на телевизоре…</string>
+    <string name="done_title">Вход выполнен</string>
+    <string name="done_message">Телевизор вошёл в аккаунт %s. Это приложение можно закрыть.</string>
+    <string name="done">Готово</string>
+    <string name="failed_title">Не удалось войти</string>
+    <string name="retry">Повторить</string>
+    <string name="local_network_denied">Без доступа к локальной сети приложение не может связаться с телевизором. Разрешите доступ к устройствам поблизости.</string>
+    <string name="not_tv_qr">Это не тот QR-код, который показывает приложение «Фото» на телевизоре.</string>
+    <string name="scan_failed">Не удалось прочитать код: %s</string>
+    <string name="email_title">Какой аккаунт?</string>
+    <string name="email_message">Введите адрес электронной почты аккаунта Google, в который вы только что вошли.</string>
+    <string name="email_label">Электронная почта</string>
+    <string name="continue_">Продолжить</string>
+    <string name="tv_no_answer">Телевизор не ответил. Открыто ли на нём приложение «Фото» и в той же ли он сети?</string>
+    <string name="tv_wrong_code">QR-код больше не подходит к этому телевизору. Отсканируйте его снова.</string>
+    <string name="tv_stale">Телевизор отклонил запрос. Проверьте, правильно ли идут часы на телефоне.</string>
+    <string name="tv_http">Телевизор ответил с кодом HTTP %d.</string>
+</resources>
