@@ -18,6 +18,13 @@ work; everything below is the original README, adjusted where this fork differs.
 - **No games provider**: the content provider that let other apps on the TV read People and photos
   is removed. The TV app exports nothing to other apps.
 - **Region**: the sign-in requests send the region set on the TV instead of a fixed one.
+- **A new look**: a deep navy palette with a mint frame for the remote's focus, larger tiles (four
+  a row) and the month on screen as a heading over Photos.
+- **Home**: the app opens on a showcase that fills the screen with one album after another, with
+  buttons to play it as a slideshow or open it. Under it are rows: this day in earlier years,
+  albums, people, favorites and the latest photos.
+- **Favorites**: a section with the photos and videos marked as favorites in Google Photos. The
+  app still only reads the library; it can't mark or unmark one.
 
 It's tested on a TCL TV running Android TV 14, signed in from a phone on Android 15. There are no
 prebuilt APKs here: build them as described under [Build](#build).
@@ -33,19 +40,23 @@ prebuilt APKs here: build them as described under [Build](#build).
 | ![Zoomed in, with the miniature](docs/screenshots/zoom.jpg) | ![Slideshow menu](docs/screenshots/slideshow.jpg) |
 | **Zoom**: 2× and 5×, sharp from the original | **Slideshow**: duration, mode and music |
 
-<sub>Screenshots from the emulator's demo library, with images from picsum.photos.</sub>
+<sub>Screenshots from the emulator's demo library, with images from picsum.photos. They show the
+original project's design; this fork's screens look different (see above).</sub>
 
 - **Languages**: English, Portuguese (European), Spanish, French, German and Russian, picked from the TV's
   system language (or the app's own language setting, where Android offers one); any other language
   gets English. Dates, month names and the video player's controls follow the same language. The
   phone app does the same with the phone's language
-- **Tabs**: Photos, Albums and People along the top; moving along them switches page
+- **Sections**: Home, Photos, Albums, Favorites and People along the top, with a clock; left and
+  right along them switch page
 - **Account**: your Google account picture at the top right, past the tabs; select it to see the
   account, switch to another account signed in on the TV, add one ("Add another account", which
   shows the QR code for the phone again; Back cancels) or sign out. Signing out removes only the
   account showing, and the next one takes its place
 - **Back**: on a list, moves focus back to its first item (the newest photo, the first album or
-  person); pressed again there, it exits the app
+  person); pressed again there, it goes to Home. On Home it goes from the rows to the showcase,
+  and from the showcase it exits the app. An album, person or photo opened from Home returns to
+  the card or button it was opened from
 - **Photos**: your whole library as a timeline, grouped by day, newest first
 - **Timeline**: on Photos, moving right past the last column opens a list of years and months
   (a side menu). Up/down pick a month, OK jumps there; the grid then fills in
