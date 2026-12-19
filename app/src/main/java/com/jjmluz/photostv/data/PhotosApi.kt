@@ -114,6 +114,17 @@ open class PhotosApi(
         )
     }
 
+    /** The photos and videos marked as favorites, newest first: the web app's search with the favorites filter. */
+    open suspend fun favorites(pageId: String?): Page<MediaItem> {
+        val filter = JSONArray(listOf(JSONArray(listOf(5, "8", 0, 9))))
+        val data = rpc("EzkLib", JSONArray(listOf("Favorites", filter, pageId)))
+        val raw = data.at(0).list()
+        // Each item says whether it's a favorite; all of them should, or the filter didn't take.
+        val flagged = raw.count { item -> (item.at(-1) as? JSONObject).key(FAVORITE_FIELD).at(0).let { it == true || it.long() == 1L } }
+        Log.i("PhotosTV", "Favorites: ${raw.size} on this page, flagged=$flagged, more=${data.at(1).str() != null}")
+        return Page(items = raw.mapNotNull(::parseMediaItem), nextPageId = data.at(1).str())
+    }
+
     /** The places Google Photos names for [key], most specific first (e.g. "Casa, Salreu"), or null. */
     open suspend fun location(key: String): String? {
         // The item's details panel; [0][13] is its location: [coordinates, ?, [[?, [[name, …]], placeId], …]].
@@ -297,6 +308,9 @@ private fun Any?.list(): List<Any?> {
 private fun Any?.str(): String? = this as? String
 
 private fun Any?.long(): Long? = (this as? Number)?.toLong() ?: (this as? String)?.toLongOrNull()
+
+/** The key, in an item's trailing object, of its "is a favorite" flag. */
+private const val FAVORITE_FIELD = "163238866"
 
 /** gRPC's RESOURCE_EXHAUSTED, which batchexecute answers with when asked too often in a short time. */
 private const val RESOURCE_EXHAUSTED = 8L

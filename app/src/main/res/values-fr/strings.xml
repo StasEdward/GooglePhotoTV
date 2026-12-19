@@ -4,6 +4,7 @@
     <!-- Onglets -->
     <string name="tab_photos">Photos</string>
     <string name="tab_albums">Albums</string>
+    <string name="tab_favorites">Favoris</string>
     <string name="tab_people">Personnes</string>
 
     <!-- Connexion -->
@@ -31,6 +32,8 @@
     <string name="photos_empty_message">Les photos et vidéos de votre sauvegarde apparaissent ici.</string>
     <string name="albums_empty">Aucun album</string>
     <string name="albums_empty_message">Les albums que vous créez dans Google Photos apparaissent ici.</string>
+    <string name="favorites_empty">Aucun favori</string>
+    <string name="favorites_empty_message">Les photos ajoutées aux favoris dans Google Photos s’affichent ici.</string>
     <string name="album_untitled">Sans titre</string>
     <string name="people_empty">Aucune personne</string>
     <string name="people_empty_message">Les personnes et animaux reconnus par Google Photos apparaissent ici.</string>

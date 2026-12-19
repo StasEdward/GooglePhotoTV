@@ -4,6 +4,7 @@
     <!-- Tabs -->
     <string name="tab_photos">Photos</string>
     <string name="tab_albums">Albums</string>
+    <string name="tab_favorites">Favorites</string>
     <string name="tab_people">People</string>
 
     <!-- Sign-in -->
@@ -31,6 +32,8 @@
     <string name="photos_empty_message">The photos and videos in your backup show up here.</string>
     <string name="albums_empty">No albums</string>
     <string name="albums_empty_message">The albums you create in Google Photos show up here.</string>
+    <string name="favorites_empty">No favorites</string>
+    <string name="favorites_empty_message">Photos you mark as favorites in Google Photos show up here.</string>
     <string name="album_untitled">Untitled</string>
     <string name="people_empty">No people</string>
     <string name="people_empty_message">The people and pets Google Photos recognises show up here.</string>

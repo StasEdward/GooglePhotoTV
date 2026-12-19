@@ -1,6 +1,7 @@
 package com.jjmluz.photostv.ui
 
 import android.content.res.Resources
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -87,6 +88,8 @@ fun MediaGridView(
     modifier: Modifier = Modifier,
     endPadding: Dp = 48.dp,
     title: (@Composable () -> Unit)? = null,
+    @StringRes emptyTitle: Int = R.string.photos_empty,
+    @StringRes emptyMessage: Int = R.string.photos_empty_message,
 ) {
     val state by grid.feed.state.collectAsStateWithLifecycle()
     val res = LocalResources.current
@@ -104,7 +107,7 @@ fun MediaGridView(
         }
         when {
             state.error != null -> FeedError(state.error!!, grid.feed::refresh, onSignIn)
-            state.endReached -> MessageScreen(stringResource(R.string.photos_empty), stringResource(R.string.photos_empty_message), icon = Icons.Outlined.PhotoLibrary)
+            state.endReached -> MessageScreen(stringResource(emptyTitle), stringResource(emptyMessage), icon = Icons.Outlined.PhotoLibrary)
             else -> LoadingScreen()
         }
         return

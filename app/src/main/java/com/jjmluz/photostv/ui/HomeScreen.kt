@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.PhotoAlbum
@@ -56,6 +57,7 @@ private class TabEntry(val tab: Tab, @StringRes val label: Int, val icon: ImageV
 private val Tabs = listOf(
     TabEntry(Tab.Photos, R.string.tab_photos, Icons.Outlined.Photo),
     TabEntry(Tab.Albums, R.string.tab_albums, Icons.Outlined.PhotoAlbum),
+    TabEntry(Tab.Favorites, R.string.tab_favorites, Icons.Outlined.FavoriteBorder),
     TabEntry(Tab.People, R.string.tab_people, Icons.Outlined.People),
 )
 
@@ -138,6 +140,7 @@ fun HomeScreen(vm: MainViewModel) {
                 when (vm.tab) {
                     Tab.Photos -> PhotosTab(vm)
                     Tab.Albums -> AlbumsTab(vm)
+                    Tab.Favorites -> FavoritesTab(vm)
                     Tab.People -> PeopleTab(vm)
                 }
             }

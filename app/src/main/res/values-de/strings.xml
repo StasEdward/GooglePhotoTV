@@ -4,6 +4,7 @@
     <!-- Tabs -->
     <string name="tab_photos">Fotos</string>
     <string name="tab_albums">Alben</string>
+    <string name="tab_favorites">Favoriten</string>
     <string name="tab_people">Personen</string>
 
     <!-- Anmeldung -->
@@ -31,6 +32,8 @@
     <string name="photos_empty_message">Die Fotos und Videos aus Ihrer Sicherung werden hier angezeigt.</string>
     <string name="albums_empty">Keine Alben</string>
     <string name="albums_empty_message">Alben, die Sie in Google Fotos erstellen, werden hier angezeigt.</string>
+    <string name="favorites_empty">Keine Favoriten</string>
+    <string name="favorites_empty_message">Fotos, die Sie in Google Fotos als Favoriten markieren, erscheinen hier.</string>
     <string name="album_untitled">Ohne Titel</string>
     <string name="people_empty">Keine Personen</string>
     <string name="people_empty_message">Personen und Tiere, die Google Fotos erkennt, werden hier angezeigt.</string>

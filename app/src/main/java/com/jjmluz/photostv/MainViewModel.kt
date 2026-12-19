@@ -25,7 +25,7 @@ import java.time.ZoneOffset
 
 private const val TAG = "PhotosTV"
 
-enum class Tab { Photos, Albums, People }
+enum class Tab { Photos, Albums, Favorites, People }
 
 sealed interface AuthState {
     data object Checking : AuthState
@@ -98,6 +98,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var openAlbum by mutableStateOf<AlbumPage?>(null)
         private set
 
+    val favorites = MediaGrid(Feed(viewModelScope, MediaItem::key, api::favorites))
+
     val people = Feed(viewModelScope, Person::key, fetch = api::people)
     val peopleGridState = LazyGridState()
     var peopleRestoreKey by mutableStateOf<String?>(null)
@@ -134,6 +136,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     loadProfile(it.account)
                     photos.feed.refresh()
                     albums.refresh()
+                    favorites.feed.refresh()
                     people.refresh()
                     months.refresh(app.account.email ?: it.account)
                 }
@@ -221,6 +224,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         photos.focusedKey = null
         albumsRestoreKey = null
         albumsFocusedKey = null
+        favorites.restoreKey = null
+        favorites.focusedKey = null
         peopleRestoreKey = null
         peopleFocusedKey = null
     }
@@ -231,6 +236,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         photos.restoreKey = null
         photos.feed.refresh()
         albums.refresh()
+        favorites.restoreKey = null
+        favorites.feed.refresh()
         people.refresh()
         openAlbum?.grid?.feed?.refresh()
         openPerson?.grid?.feed?.refresh()
@@ -329,6 +336,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val first = albums.state.value.items.firstOrNull()?.key ?: return false
                 if (albumsFocusedKey == first) return false
                 albumsRestoreKey = first
+            }
+            Tab.Favorites -> {
+                val first = favorites.feed.state.value.items.firstOrNull()?.key ?: return false
+                if (favorites.focusedKey == first) return false
+                favorites.restoreKey = first
             }
             Tab.People -> {
                 val first = people.state.value.items.firstOrNull()?.key ?: return false

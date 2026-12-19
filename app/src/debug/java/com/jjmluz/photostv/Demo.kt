@@ -120,6 +120,9 @@ private class DemoPhotosApi : PhotosApi(OkHttpClient()) {
     override suspend fun personItems(person: Person, pageId: String?): Page<MediaItem> =
         slice(items.filterIndexed { i, _ -> i % 3 == peopleList.indexOfFirst { it.key == person.key } % 3 }, pageId)
 
+    override suspend fun favorites(pageId: String?): Page<MediaItem> =
+        slice(items.filterIndexed { i, _ -> i % 5 == 0 }, pageId)
+
     override suspend fun location(key: String): String? {
         delay(150)
         return places[key.removePrefix("demo").toInt() % places.size]

@@ -4,6 +4,7 @@
     <!-- Вкладки -->
     <string name="tab_photos">Фото</string>
     <string name="tab_albums">Альбомы</string>
+    <string name="tab_favorites">Избранное</string>
     <string name="tab_people">Люди</string>
 
     <!-- Вход -->
@@ -31,6 +32,8 @@
     <string name="photos_empty_message">Здесь появятся фото и видео из вашей резервной копии.</string>
     <string name="albums_empty">Нет альбомов</string>
     <string name="albums_empty_message">Здесь появятся альбомы, созданные в Google Фото.</string>
+    <string name="favorites_empty">Нет избранного</string>
+    <string name="favorites_empty_message">Здесь появятся фото, отмеченные звёздочкой в Google Фото.</string>
     <string name="album_untitled">Без названия</string>
     <string name="people_empty">Нет людей</string>
     <string name="people_empty_message">Здесь появятся люди и питомцы, которых распознал Google Фото.</string>

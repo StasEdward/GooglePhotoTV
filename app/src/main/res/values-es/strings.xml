@@ -4,6 +4,7 @@
     <!-- Pestañas -->
     <string name="tab_photos">Fotos</string>
     <string name="tab_albums">Álbumes</string>
+    <string name="tab_favorites">Favoritos</string>
     <string name="tab_people">Personas</string>
 
     <!-- Inicio de sesión -->
@@ -31,6 +32,8 @@
     <string name="photos_empty_message">Las fotos y los vídeos de tu copia de seguridad aparecen aquí.</string>
     <string name="albums_empty">No hay álbumes</string>
     <string name="albums_empty_message">Los álbumes que crees en Google Fotos aparecen aquí.</string>
+    <string name="favorites_empty">No hay favoritos</string>
+    <string name="favorites_empty_message">Las fotos que marques como favoritas en Google Fotos aparecen aquí.</string>
     <string name="album_untitled">Sin título</string>
     <string name="people_empty">No hay personas</string>
     <string name="people_empty_message">Las personas y mascotas que Google Fotos reconozca aparecen aquí.</string>
