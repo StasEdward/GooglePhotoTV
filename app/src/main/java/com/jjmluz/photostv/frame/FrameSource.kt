@@ -8,6 +8,7 @@ import com.jjmluz.photostv.data.PhotosApi
 import com.jjmluz.photostv.data.RateLimitedException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import java.io.IOException
 import java.time.YearMonth
 import java.time.ZoneOffset
 import kotlin.random.Random
@@ -25,6 +26,9 @@ const val LIBRARY_PHOTOS = 30
 
 /** How long the list of albums is trusted before it is read again. */
 const val ALBUMS_TTL_MS = 6 * 60 * 60 * 1000L
+
+/** After this many albums in a row that cannot be read, the frame stops trying for now. */
+private const val MAX_FAILED_ALBUMS = 2
 
 /** A photo for the frame, with the album it comes from, if it comes from one. */
 data class FramePhoto(val item: MediaItem, val albumTitle: String?)
@@ -84,12 +88,23 @@ class FrameSource(
         val all = albums()
         if (all.isEmpty()) return emptyList()
         val byKey = all.associateBy { it.key }
+        var failed = 0
         // Once round every album at most: after that, none of them has a photo.
         repeat(all.size) {
             val queue = store.queue.filter { it in byKey }.ifEmpty { all.map { it.key }.shuffled(random) }
             val album = byKey.getValue(queue.first())
             store.queue = queue.drop(1)
-            val photos = paced { api.albumItems(album, null) }.items.filterNot { it.isVideo }
+            val photos = try {
+                paced { api.albumItems(album, null) }.items.filterNot { it.isVideo }
+            } catch (e: RateLimitedException) {
+                throw e
+            } catch (e: IOException) {
+                // An album that can't be read (one that was shared and no longer is, say) must not
+                // cost the frame its photos; but several in a row is the network, not the albums.
+                Log.w(TAG, "Frame: an album could not be read: ${e.message}")
+                if (++failed >= MAX_FAILED_ALBUMS) return emptyList()
+                emptyList()
+            }
             if (photos.isNotEmpty()) {
                 Log.i(TAG, "Frame: ${photos.size} photos on the first page of an album, ${store.queue.size} albums to go")
                 return photos.shuffled(random).take(ALBUM_PHOTOS).map { FramePhoto(it, album.title.ifBlank { null }) }

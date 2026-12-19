@@ -34,6 +34,9 @@ data class MediaItem(
         return if (width >= height) "$baseUrl=w$long-h$px-k-no-rw" else "$baseUrl=w$px-h$long-k-no-rw"
     }
     fun fullUrl(maxWidth: Int, maxHeight: Int) = "$baseUrl=w$maxWidth-h$maxHeight-k-no-rw"
+
+    /** The photo cropped by Google to exactly [width] by [height], for a view that fills its frame. */
+    fun cropUrl(width: Int, height: Int) = "$baseUrl=w$width-h$height-c-k-no-rw"
     /**
      * Playback candidates, best first. Google's adaptive HLS stream starts fast and steps up to
      * its best rendition (1080p: Google Photos doesn't stream above that); the progressive

@@ -21,6 +21,7 @@ import com.jjmluz.photostv.data.Jamendo
 import com.jjmluz.photostv.data.PairingServer
 import com.jjmluz.photostv.data.PhotosApi
 import com.jjmluz.photostv.data.SlideshowSettings
+import com.jjmluz.photostv.frame.FrameState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -92,6 +93,9 @@ class PhotosTvApp : Application(), SingletonImageLoader.Factory {
     val api by lazy { demoApi() ?: PhotosApi(http, renewSession = account::renewSession) }
 
     val slideshowSettings by lazy { SlideshowSettings(this) }
+
+    /** What the photo frame keeps between its runs. */
+    val frame = FrameState()
 
     val jamendo by lazy { Jamendo(http, BuildConfig.JAMENDO_CLIENT_ID) }
 

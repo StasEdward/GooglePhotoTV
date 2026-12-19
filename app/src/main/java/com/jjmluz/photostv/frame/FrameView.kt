@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -25,8 +26,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlin.random.Random
 
-/** How long a photo takes to appear over the one before, and how long its slow zoom runs. */
-private const val FADE_MS = 1_000L
+/** How long a photo's slow zoom runs: a little longer than it stays, so it never stops moving. */
 private const val ZOOM_MS = 16_000L
 private const val ZOOM = 1.08f
 
@@ -64,9 +64,13 @@ class FrameView(context: Context) : FrameLayout(context) {
     }
     private val time = text(85f, bold = true)
     private val date = text(20f).apply { alpha = 0.92f }
-    private val caption = text(18f).apply { gravity = Gravity.END }
+    private val caption = text(18f).apply {
+        gravity = Gravity.END
+        oneLine()
+    }
     private val place = text(15f).apply {
         gravity = Gravity.END
+        oneLine()
         alpha = 0.85f
         visibility = GONE
     }
@@ -216,6 +220,13 @@ class FrameView(context: Context) : FrameLayout(context) {
         includeFontPadding = false
         if (bold) typeface = Typeface.DEFAULT_BOLD
         setShadowLayer(dp(4f), 0f, dp(1f), 0x99000000.toInt())
+    }
+
+    /** Keeps a long album name or place to one line, clear of the clock on the other side. */
+    private fun TextView.oneLine() {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        maxWidth = dp(500f).toInt()
     }
 
     private fun dp(value: Float) = value * resources.displayMetrics.density

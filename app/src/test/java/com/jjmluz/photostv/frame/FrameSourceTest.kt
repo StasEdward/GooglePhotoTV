@@ -36,6 +36,7 @@ class FrameSourceTest {
         var items: Map<String, List<MediaItem>> = emptyMap()
         var library: List<MediaItem> = emptyList()
         var albumsFailure: Exception? = null
+        var failingAlbums: Set<String> = emptySet()
         val calls = mutableListOf<Pair<String, Long>>()
 
         override suspend fun albums(pageId: String?): Page<Album> {
@@ -47,6 +48,7 @@ class FrameSourceTest {
 
         override suspend fun albumItems(album: Album, pageId: String?): Page<MediaItem> {
             calls += "items:${album.key}" to clock()
+            if (album.key in failingAlbums) throw java.io.IOException("no such album")
             return Page(items[album.key].orEmpty(), null)
         }
 
@@ -210,5 +212,26 @@ class FrameSourceTest {
         later = 7 * 60 * 60 * 1000L
         source.nextBatch()
         assertEquals(2, albumListReads())
+    }
+
+    @Test
+    fun `an album whose page cannot be had is passed over`() = runTest {
+        val api = api().apply {
+            albumPages = listOf(listOf(album("A"), album("B")))
+            items = mapOf("B" to photos("b", 2))
+            failingAlbums = setOf("A")
+        }
+        assertEquals("Album B", source(api, MemoryStore(listOf("A", "B"))).nextBatch().first().albumTitle)
+    }
+
+    @Test
+    fun `after two albums in a row fail, the rest are left for later`() = runTest {
+        val api = api().apply {
+            albumPages = listOf(listOf(album("A"), album("B"), album("C")))
+            items = mapOf("C" to photos("c", 2))
+            failingAlbums = setOf("A", "B", "C")
+        }
+        assertEquals(emptyList<FramePhoto>(), source(api, MemoryStore(listOf("A", "B", "C"))).nextBatch())
+        assertEquals(2, api.calls.count { it.first.startsWith("items:") })
     }
 }

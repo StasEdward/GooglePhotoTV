@@ -25,6 +25,12 @@ class FrameActivity : ComponentActivity() {
         controller = FrameController(this, view, lifecycleScope).also { it.start() }
     }
 
+    /** Out of sight, the frame has no one to show photos to: it ends rather than go on loading them. */
+    override fun onStop() {
+        super.onStop()
+        if (!isFinishing) finish()
+    }
+
     override fun onDestroy() {
         controller?.stop()
         controller = null
