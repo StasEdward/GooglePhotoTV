@@ -19,6 +19,7 @@
     <string name="sign_in_qr">QR-код для подключения</string>
 
     <!-- Аккаунт -->
+    <string name="photo_frame">Фоторамка</string>
     <string name="sign_out">Выйти</string>
     <string name="google_account">Аккаунт Google</string>
 

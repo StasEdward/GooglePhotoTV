@@ -19,6 +19,7 @@
     <string name="sign_in_qr">Code QR d’association</string>
 
     <!-- Compte -->
+    <string name="photo_frame">Cadre photo</string>
     <string name="sign_out">Se déconnecter</string>
     <string name="google_account">Compte Google</string>
 

@@ -19,6 +19,7 @@
     <string name="sign_in_qr">Código QR para vincular</string>
 
     <!-- Cuenta -->
+    <string name="photo_frame">Marco de fotos</string>
     <string name="sign_out">Cerrar sesión</string>
     <string name="google_account">Cuenta de Google</string>
 

@@ -19,6 +19,7 @@
     <string name="sign_in_qr">QR-Code zum Koppeln</string>
 
     <!-- Konto -->
+    <string name="photo_frame">Bilderrahmen</string>
     <string name="sign_out">Abmelden</string>
     <string name="google_account">Google-Konto</string>
 
