@@ -3,7 +3,9 @@ package com.jjmluz.photostv
 import com.jjmluz.photostv.data.Album
 import com.jjmluz.photostv.data.MediaItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigationTest {
@@ -81,5 +83,14 @@ class NavigationTest {
         val items = (1..20).map { MediaItem("p$it", "u", 1, 1, 0, 0, null) }
         assertEquals(15, recentCards(items, atTop = true).size)
         assertEquals(emptyList<MediaItem>(), recentCards(items, atTop = false))
+    }
+
+    @Test
+    fun `home asks for more albums until it has enough, the list ends, or it fails`() {
+        assertTrue(needsMoreAlbums(count = 1, loading = false, endReached = false, failed = false))
+        assertFalse(needsMoreAlbums(count = 15, loading = false, endReached = false, failed = false))
+        assertFalse(needsMoreAlbums(count = 1, loading = true, endReached = false, failed = false))
+        assertFalse(needsMoreAlbums(count = 1, loading = false, endReached = true, failed = false))
+        assertFalse(needsMoreAlbums(count = 1, loading = false, endReached = false, failed = true))
     }
 }

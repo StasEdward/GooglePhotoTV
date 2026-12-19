@@ -70,6 +70,7 @@ import com.jjmluz.photostv.MainViewModel
 import com.jjmluz.photostv.R
 import com.jjmluz.photostv.data.Album
 import com.jjmluz.photostv.Slide
+import com.jjmluz.photostv.needsMoreAlbums
 import com.jjmluz.photostv.recentCards
 import com.jjmluz.photostv.showcaseAlbums
 import com.jjmluz.photostv.showcaseSlide
@@ -84,6 +85,9 @@ private const val SHOWCASE_FADE_MS = 700
 
 /** How many cards a row shows at most. */
 private const val ROW_CARDS = 15
+
+/** The pause before Home asks for another page of albums. */
+private const val ALBUM_PAGE_GAP_MS = 700L
 
 /** The showcase, measured from under the top bar: the first row starts right below it. */
 private val ShowcaseHeight = 274.dp
@@ -104,6 +108,13 @@ fun HomeTab(vm: MainViewModel) {
     val albums by vm.albums.state.collectAsStateWithLifecycle()
     val photos by vm.photos.feed.state.collectAsStateWithLifecycle()
     val showcase = remember(albums.items) { showcaseAlbums(albums.items) }
+    // The showcase and the albums row need more than the first page may hold; one page at a time, unhurried.
+    LaunchedEffect(albums.items.size, albums.loading, albums.endReached, albums.error) {
+        if (needsMoreAlbums(albums.items.size, albums.loading, albums.endReached, albums.error != null, ROW_CARDS)) {
+            delay(ALBUM_PAGE_GAP_MS)
+            vm.albums.loadMore()
+        }
+    }
     // No album to show: the newest photo instead, once it's known that there are no albums.
     val newest = photos.items.firstOrNull { !it.isVideo } ?: photos.items.firstOrNull()
     val albumsSettled = albums.items.isNotEmpty() || albums.endReached || albums.error != null

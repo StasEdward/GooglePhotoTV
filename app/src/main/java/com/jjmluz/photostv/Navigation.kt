@@ -76,3 +76,11 @@ fun showcaseSlide(showcase: List<Album>, index: Int, albumsSettled: Boolean, new
  */
 fun recentCards(items: List<MediaItem>, atTop: Boolean, limit: Int = 15): List<MediaItem> =
     if (atTop) items.take(limit) else emptyList()
+
+/**
+ * Whether Home should fetch another page of albums. Albums come a page at a time, and the first
+ * page can hold a single album: Home fetches on until it has [wanted] for its showcase and row, or
+ * there are no more. A page that failed isn't asked for again from here.
+ */
+fun needsMoreAlbums(count: Int, loading: Boolean, endReached: Boolean, failed: Boolean, wanted: Int = 15): Boolean =
+    !loading && !endReached && !failed && count < wanted
