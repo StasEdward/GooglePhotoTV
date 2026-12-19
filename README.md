@@ -30,22 +30,26 @@ work; everything below is the original README, adjusted where this fork differs.
 - **Search**: say or type what to look for, and Google Photos finds it as its own search box
   would; albums named like the search show above the photos.
 
-It's tested on a TCL TV running Android TV 14, signed in from a phone on Android 15. There are no
-prebuilt APKs here: build them as described under [Build](#build).
+It's tested on a TCL TV running Android TV 14, signed in from a phone on Android 15. Signed APKs
+of both apps are on the [Releases](https://github.com/StasEdward/GooglePhotoTV/releases) page once a
+version is published; until then, build them as described under [Build](#build).
 
 | | |
 | --- | --- |
-| ![Sign-in screen with a QR code for the phone](docs/screenshots/sign-in.jpg) | ![Photos timeline, grouped by day](docs/screenshots/photos.jpg) |
-| **Sign in**: scan the QR code with the phone app | **Photos**: the whole library, grouped by day |
+| ![Home, with an album on the showcase](docs/screenshots/home.jpg) | ![Photos timeline, grouped by day](docs/screenshots/photos.jpg) |
+| **Home**: an album on the showcase, rows under it | **Photos**: the whole library, grouped by day |
 | ![Jumping to a month from the timeline panel](docs/screenshots/timeline.jpg) | ![Albums](docs/screenshots/albums.jpg) |
 | **Timeline**: jump to any month or year | **Albums**: owned and shared |
-| ![People](docs/screenshots/people.jpg) | ![Viewer with the date and place](docs/screenshots/viewer.jpg) |
-| **People**: the faces Google Photos recognised | **Viewer**: full screen, with the date and place |
+| ![Favorites](docs/screenshots/favorites.jpg) | ![People](docs/screenshots/people.jpg) |
+| **Favorites**: as marked in Google Photos | **People**: the faces Google Photos recognised |
+| ![Search results, with an album above the photos](docs/screenshots/search.jpg) | ![Viewer with the date and place](docs/screenshots/viewer.jpg) |
+| **Search**: by voice or keyboard | **Viewer**: full screen, with the date and place |
 | ![Zoomed in, with the miniature](docs/screenshots/zoom.jpg) | ![Slideshow menu](docs/screenshots/slideshow.jpg) |
 | **Zoom**: 2× and 5×, sharp from the original | **Slideshow**: duration, mode and music |
+| ![Photo frame with the clock and a caption](docs/screenshots/frame.jpg) | ![QR code for the phone](docs/screenshots/sign-in.jpg) |
+| **Photo frame**: the TV's screensaver | **Sign in**: scan the QR code with the phone app |
 
-<sub>Screenshots from the emulator's demo library, with images from picsum.photos. They show the
-original project's design; this fork's screens look different (see above).</sub>
+<sub>Screenshots from the emulator's demo library, with images from picsum.photos.</sub>
 
 - **Languages**: English, Portuguese (European), Spanish, French, German and Russian, picked from the TV's
   system language (or the app's own language setting, where Android offers one); any other language
@@ -241,12 +245,40 @@ Lint and the unit tests (no device needed):
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew lintDebug testDebugUnitTest
 ```
 
-GitHub Actions runs both on every push to `main` and on every pull request, on JDK 21. Pushing a
-tag like `v1.2.3` builds both
-apps with that version, signed with the release key from the repository's secrets, and publishes
-them on the repository's Releases page. That needs the `RELEASE_KEYSTORE_BASE64`,
-`RELEASE_KEYSTORE_PASSWORD` and `RELEASE_KEY_ALIAS` secrets, and a key whose certificate is named
-`CN=Photos TV`; this fork has none set, so it publishes no releases.
+GitHub Actions runs both on every push to `main` and on every pull request, on JDK 21.
+
+### Releases
+
+The **Release** workflow tests and builds both apps, signs them with the release key and publishes
+them on the repository's Releases page: `photos-tv-<version>.apk` for the TV,
+`photos-tv-phone-<version>.apk` for the phone, and their checksums. Start it under **Actions →
+Release → Run workflow** on `main` with a version like `1.2.3`, which also creates the tag, or push
+a tag like `v1.2.3`.
+
+It needs a signing key, made once. Keep the file and its password somewhere safe, outside the
+repository: updates install only over a version signed with the same key. The name must stay
+`CN=Photos TV`, which the workflow checks. In PowerShell, with the
+[GitHub CLI](https://cli.github.com) signed in (two of the commands ask for the password):
+
+```powershell
+keytool -genkeypair -keystore "$HOME\photostv-release.keystore" -storetype PKCS12 -alias photostv -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Photos TV"
+```
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\photostv-release.keystore")) | gh secret set RELEASE_KEYSTORE_BASE64 --repo StasEdward/GooglePhotoTV
+```
+
+```powershell
+gh secret set RELEASE_KEYSTORE_PASSWORD --repo StasEdward/GooglePhotoTV
+```
+
+```powershell
+gh secret set RELEASE_KEY_ALIAS --repo StasEdward/GooglePhotoTV --body photostv
+```
+
+A `JAMENDO_CLIENT_ID` secret is optional; without it the released app has no slideshow music.
+
+### Music and the emulator
 
 The slideshow music needs a Jamendo API client id: register an app (free, non-commercial) at
 [devportal.jamendo.com](https://devportal.jamendo.com) and add it to `local.properties`, which stays
@@ -274,9 +306,11 @@ JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradle
 ## Install on your TV
 
 These steps are for Google TV (the menu names differ a little on other Android TV devices). Instead
-of building, you can download the original project's APKs from its
-[latest release](https://github.com/jjmluz/photos-tv/releases/latest) and install them with
-`adb install photos-tv-<version>.apk`; they don't have this fork's changes.
+of building, you can download the APKs from the
+[Releases](https://github.com/StasEdward/GooglePhotoTV/releases) page, once a version is published, and
+install the TV's with `adb install photos-tv-<version>.apk`. Over an app you built yourself it won't
+install, as the two are signed with different keys: uninstall that one first, then sign in again and
+repeat the [Photo frame](#photo-frame) commands.
 
 On a TV connected by cable, **Wireless debugging** may switch itself back off. Turn on **USB
 debugging** instead, connect with `adb connect <tv-ip>:5555`, and accept the prompt on the TV.
