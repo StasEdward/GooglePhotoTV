@@ -46,6 +46,9 @@ class PrefsFrameStore(context: Context, account: String?) : FrameStore {
     override var queue: List<String>
         get() = prefs.getString(key, null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
         set(value) = prefs.edit().putString(key, value.joinToString("\n")).apply()
+
+    /** Forgets the queue, when the account it belongs to is signed out. */
+    fun clear() = prefs.edit().remove(key).apply()
 }
 
 /**

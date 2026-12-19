@@ -11,6 +11,7 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import com.jjmluz.photostv.AppLocale
 import com.jjmluz.photostv.app
+import com.jjmluz.photostv.data.savedMonths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +19,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.YearMonth
 
 private const val TAG = "PhotosTV"
 
@@ -38,6 +38,14 @@ class FrameState {
     private val places = HashMap<String, String?>()
     private var source: FrameSource? = null
     private var account: String? = null
+
+    /** Lets go of the source and the places, when the account they belong to is signed out. */
+    @Synchronized
+    fun forget() {
+        source = null
+        account = null
+        places.clear()
+    }
 
     /** The source for [account]; another account starts afresh. */
     @Synchronized
@@ -137,11 +145,4 @@ class FrameController(private val context: Context, private val view: FrameView,
         Log.w(TAG, "Frame: a photo failed to load: ${e.message}")
         null
     }
-}
-
-/** The months the library has photos in, as the month index last saved them for [account]. */
-private fun savedMonths(context: Context, account: String?): List<YearMonth> {
-    val prefs = context.getSharedPreferences("timeline", Context.MODE_PRIVATE)
-    val saved = prefs.getString(account?.let { "months:$it" } ?: "months", null) ?: prefs.getString("months", null)
-    return saved?.split(",")?.mapNotNull { runCatching { YearMonth.parse(it) }.getOrNull() }.orEmpty()
 }

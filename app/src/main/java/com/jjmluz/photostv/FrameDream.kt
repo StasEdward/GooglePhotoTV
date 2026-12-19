@@ -38,13 +38,14 @@ class FrameDream : DreamService() {
             // WebView for its user agent, which has to happen here.
             app.http
             app.api
-            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope = it }
-            controller = FrameController(this, view, scope).also { it.start() }
         } catch (e: Exception) {
-            // A screensaver that throws puts an error over whatever the TV was showing: keep to the clock.
-            Log.w("PhotosTV", "Frame: the screensaver could not start its photos", e)
-            view.showClockOnly()
+            // A screensaver that throws puts an error over whatever the TV was showing. The
+            // controller still starts: its photos will fail the same way, inside its own guard,
+            // and it keeps the clock going, which a bare view here would not.
+            Log.w("PhotosTV", "Frame: the screensaver could not get at the library", e)
         }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope = it }
+        controller = FrameController(this, view, scope).also { it.start() }
     }
 
     override fun onDreamingStopped() {

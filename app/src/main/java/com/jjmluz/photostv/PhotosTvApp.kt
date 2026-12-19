@@ -22,6 +22,7 @@ import com.jjmluz.photostv.data.PairingServer
 import com.jjmluz.photostv.data.PhotosApi
 import com.jjmluz.photostv.data.SlideshowSettings
 import com.jjmluz.photostv.frame.FrameState
+import com.jjmluz.photostv.frame.PrefsFrameStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -128,6 +129,9 @@ class PhotosTvApp : Application(), SingletonImageLoader.Factory {
 
     /** Forgets the current account, its Google session and everything cached for it. */
     suspend fun signOut() {
+        // The photo frame's place in this account's albums goes with the account.
+        PrefsFrameStore(this, account.email).clear()
+        frame.forget()
         account.forget()
         clearWebSession()
         api.reset()
