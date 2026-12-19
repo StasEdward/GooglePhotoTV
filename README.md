@@ -27,6 +27,8 @@ work; everything below is the original README, adjusted where this fork differs.
   app still only reads the library; it can't mark or unmark one.
 - **Photo frame**: a screensaver that turns the idle TV into a photo frame, with photos from your
   albums, a clock and a caption (see [Photo frame](#photo-frame)).
+- **Search**: say or type what to look for, and Google Photos finds it as its own search box
+  would; albums named like the search show above the photos.
 
 It's tested on a TCL TV running Android TV 14, signed in from a phone on Android 15. There are no
 prebuilt APKs here: build them as described under [Build](#build).
@@ -49,8 +51,13 @@ original project's design; this fork's screens look different (see above).</sub>
   system language (or the app's own language setting, where Android offers one); any other language
   gets English. Dates, month names and the video player's controls follow the same language. The
   phone app does the same with the phone's language
-- **Sections**: Home, Photos, Albums, Favorites and People along the top, with a clock; left and
-  right along them switch page
+- **Sections**: Home, Photos, Albums, Favorites, People and Search (the magnifier) along the top,
+  with a clock; left and right along them switch page
+- **Search**: **Speak** opens the TV's voice input and searches for what it heard; the words next
+  to it open the keyboard (its search key searches, Back or Up/Down leaves without searching).
+  The search goes to Google Photos as typed, in any language: things, places, dates. Under the
+  line are the searches made lately on this TV (the last eight, kept on the TV per account), the
+  albums whose name has the words in it, and the photos found
 - **Account**: your Google account picture at the top right, past the tabs; select it to see the
   account, switch to another account signed in on the TV, add one ("Add another account", which
   shows the QR code for the phone again; Back cancels) or sign out. Signing out removes only the
