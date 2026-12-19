@@ -50,7 +50,7 @@ private sealed interface Entry {
     }
 }
 
-private const val COLUMNS = 6
+private const val COLUMNS = 4
 private const val PREFETCH_DELAY_MS = 400L
 private fun dayLabel(date: LocalDate, today: LocalDate, res: Resources): String = when {
     date == today -> res.getString(R.string.today)
@@ -176,7 +176,7 @@ fun MediaGridView(
                         url = entry.item.thumbnailUrl(THUMB_PX),
                         onClick = { onOpen(entry.index) },
                         modifier = Modifier
-                            .aspectRatio(1f)
+                            .aspectRatio(TILE_ASPECT)
                             .focusRequester(focus)
                             .onFocusChanged {
                                 focused = it.hasFocus

@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
@@ -54,6 +56,7 @@ import com.jjmluz.photostv.R
 import com.jjmluz.photostv.data.MediaItem
 import com.jjmluz.photostv.data.NotSignedInException
 import com.jjmluz.photostv.ui.theme.FocusMint
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -86,6 +89,9 @@ fun rememberViewerSizes(): ViewerSizes {
 }
 
 val TileShape = RoundedCornerShape(10.dp)
+
+/** Width over height of the tiles in the photo grids and the album list. */
+const val TILE_ASPECT = 1.5f
 
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier) {
@@ -193,6 +199,39 @@ fun ImageTile(
     }
 }
 
+/**
+ * A focusable picture with its [title] on a scrim along the bottom, and a [subtitle] above it:
+ * albums in their list, and the cards of the Home rows.
+ */
+@Composable
+fun LabelCard(
+    url: String?,
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    focusedScale: Float = 1.05f,
+    placeholder: ImageVector? = null,
+) {
+    ImageTile(url = url, onClick = onClick, modifier = modifier, focusedScale = focusedScale) {
+        if (url == null && placeholder != null) {
+            Icon(placeholder, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Center).size(40.dp))
+        }
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f))))
+                .padding(start = 12.dp, end = 12.dp, top = 28.dp, bottom = 9.dp),
+        ) {
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
 @Composable
 fun VideoBadge(durationMs: Long, modifier: Modifier = Modifier) {
     Row(
@@ -227,6 +266,10 @@ private val Formatters = ConcurrentHashMap<Pair<Locale, String>, DateTimeFormatt
 fun localizedFormatter(skeleton: String): DateTimeFormatter = Formatters.getOrPut(AppLocale to skeleton) {
     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(AppLocale, skeleton), AppLocale)
 }
+
+/** A month as a heading: its own name and the year, e.g. "June 2026", "Июнь 2026". */
+fun monthTitle(month: YearMonth, locale: Locale): String =
+    month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) }
 
 /** The focused key after [key]'s tile gains or loses focus, given the [current] one. */
 fun trackFocus(current: String?, key: String, focused: Boolean): String? = when {

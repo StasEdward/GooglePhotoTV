@@ -44,6 +44,8 @@ import androidx.tv.material3.TabDefaults
 import androidx.tv.material3.TabRow
 import androidx.tv.material3.TabRowDefaults
 import androidx.tv.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import com.jjmluz.photostv.AppLocale
 import com.jjmluz.photostv.MainViewModel
 import com.jjmluz.photostv.R
 import com.jjmluz.photostv.Tab
@@ -167,14 +169,25 @@ private fun PhotosTab(vm: MainViewModel) {
         derivedStateOf { grid.gridState.layoutInfo.visibleItemsInfo.firstNotNullOfOrNull { byKey[it.key] } }
     }
     Box(Modifier.fillMaxSize()) {
-        MediaGridView(
-            grid = grid,
-            onOpen = { vm.openViewer(grid, it) },
-            onSignIn = vm::signOut,
-            groupByDay = true,
-            modifier = Modifier.padding(end = TimelineRailWidth),
-            endPadding = 12.dp,
-        )
+        Column(Modifier.fillMaxSize().padding(end = TimelineRailWidth)) {
+            // The month on screen, as a heading that stays put while the days scroll under it.
+            firstVisible?.let { item ->
+                Text(
+                    monthTitle(YearMonth.from(item.localDateTime), AppLocale),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = PageStartPadding, bottom = 2.dp),
+                )
+            }
+            MediaGridView(
+                grid = grid,
+                onOpen = { vm.openViewer(grid, it) },
+                onSignIn = vm::signOut,
+                groupByDay = true,
+                modifier = Modifier.weight(1f),
+                endPadding = 12.dp,
+            )
+        }
         if (months.isNotEmpty()) {
             TimelinePanel(
                 months = months,

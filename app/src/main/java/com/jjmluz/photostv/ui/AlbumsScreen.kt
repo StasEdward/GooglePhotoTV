@@ -88,12 +88,12 @@ private fun AlbumList(vm: MainViewModel) {
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(5),
+        columns = GridCells.Fixed(4),
         state = vm.albumsGridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = PageStartPadding, end = 48.dp, top = 24.dp, bottom = 48.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(state.items, key = { it.key }) { album ->
             val focus = remember { FocusRequester() }
@@ -116,33 +116,14 @@ private fun AlbumList(vm: MainViewModel) {
 
 @Composable
 private fun AlbumCard(album: Album, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        ImageTile(
-            url = album.coverUrl(THUMB_PX),
-            onClick = onClick,
-            shape = MaterialTheme.shapes.large,
-            modifier = modifier.fillMaxWidth().aspectRatio(1f),
-            overlay = {
-                if (album.coverUrl == null) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.PhotoAlbum, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
-                    }
-                }
-            },
-        )
-        Text(
-            album.title.ifBlank { stringResource(R.string.album_untitled) },
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        Text(
-            itemCount(album.itemCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    LabelCard(
+        url = album.coverUrl(600, 400),
+        title = album.title.ifBlank { stringResource(R.string.album_untitled) },
+        subtitle = itemCount(album.itemCount),
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().aspectRatio(TILE_ASPECT),
+        placeholder = Icons.Outlined.PhotoAlbum,
+    )
 }
 
 @Composable

@@ -69,4 +69,10 @@ class ModelsTest {
         assertEquals("https://lh3/a=s96-c", Profile(null, null, "https://lh3/a").pictureUrl(96))
         assertNull(Profile(null, null, null).pictureUrl(96))
     }
+
+    @Test
+    fun `album cover takes a width and a height`() {
+        assertEquals("https://lh3/a=w600-h400-c-k-no-rw", Album("k", "t", "https://lh3/a", 3, null).coverUrl(600, 400))
+        assertNull(Album("k", "t", null, 3, null).coverUrl(600, 400))
+    }
 }

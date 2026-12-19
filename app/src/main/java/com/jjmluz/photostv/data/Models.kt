@@ -59,7 +59,10 @@ data class Album(
     /** Present for shared albums; required to page through their items. */
     val authKey: String?,
 ) {
-    fun coverUrl(px: Int) = coverUrl?.let { "$it=w$px-h$px-c-k-no-rw" }
+    fun coverUrl(px: Int) = coverUrl(px, px)
+
+    /** The cover cropped to [w] by [h]. */
+    fun coverUrl(w: Int, h: Int) = coverUrl?.let { "$it=w$w-h$h-c-k-no-rw" }
 }
 
 data class Person(
