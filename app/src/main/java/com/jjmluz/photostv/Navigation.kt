@@ -13,6 +13,8 @@ enum class BackAction {
     FocusFirstItem,
     /** Go to Home: to where an album, person or photo was opened from, else to the showcase. */
     GoHome,
+    /** Leave the open album for the search that found it. */
+    GoSearch,
     /** On Home, move focus from the rows back to the showcase. */
     FocusShowcase,
     /** Leave the app. */
@@ -22,7 +24,8 @@ enum class BackAction {
 /**
  * Home is where the app starts, so Back ends there and only leaves the app from its showcase.
  * A section first closes what is open in it and goes to its first item; something opened from
- * Home ([openedFromHome]) goes straight back there.
+ * Home ([openedFromHome]) goes straight back there. An album found by a search ([openedFromSearch]) goes
+ * back to that search.
  */
 fun backAction(
     tab: Tab,
@@ -31,9 +34,14 @@ fun backAction(
     openedFromHome: Boolean,
     onFirstItem: Boolean,
     homeFocusInRows: Boolean,
+    openedFromSearch: Boolean = false,
 ): BackAction = when {
     tab == Tab.Home -> if (homeFocusInRows) BackAction.FocusShowcase else BackAction.Exit
-    tab == Tab.Albums && albumOpen -> if (openedFromHome) BackAction.GoHome else BackAction.CloseAlbum
+    tab == Tab.Albums && albumOpen -> when {
+        openedFromHome -> BackAction.GoHome
+        openedFromSearch -> BackAction.GoSearch
+        else -> BackAction.CloseAlbum
+    }
     tab == Tab.People && personOpen -> if (openedFromHome) BackAction.GoHome else BackAction.ClosePerson
     onFirstItem -> BackAction.GoHome
     else -> BackAction.FocusFirstItem
@@ -84,3 +92,10 @@ fun recentCards(items: List<MediaItem>, atTop: Boolean, limit: Int = 15): List<M
  */
 fun needsMoreAlbums(count: Int, loading: Boolean, endReached: Boolean, failed: Boolean, wanted: Int = 15): Boolean =
     !loading && !endReached && !failed && count < wanted
+
+/** The albums whose title has [query] in it, whatever its case: what a search shows above its photos. */
+fun matchingAlbums(albums: List<Album>, query: String, max: Int = 10): List<Album> {
+    val words = query.trim()
+    if (words.isEmpty()) return emptyList()
+    return albums.filter { it.title.contains(words, ignoreCase = true) }.take(max)
+}

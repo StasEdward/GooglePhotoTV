@@ -17,7 +17,8 @@ class NavigationTest {
         fromHome: Boolean = false,
         first: Boolean = false,
         rows: Boolean = false,
-    ) = backAction(tab, album, person, fromHome, first, rows)
+        fromSearch: Boolean = false,
+    ) = backAction(tab, album, person, fromHome, first, rows, openedFromSearch = fromSearch)
 
     @Test
     fun `home exits from the showcase and returns to it from the rows`() {
@@ -92,5 +93,25 @@ class NavigationTest {
         assertFalse(needsMoreAlbums(count = 1, loading = true, endReached = false, failed = false))
         assertFalse(needsMoreAlbums(count = 1, loading = false, endReached = true, failed = false))
         assertFalse(needsMoreAlbums(count = 1, loading = false, endReached = false, failed = true))
+    }
+
+    @Test
+    fun `albums are matched by a part of their title, whatever its case`() {
+        val albums = listOf(Album("a", "Кипр 04.2023", null, 1, null), Album("b", "Wedding", null, 1, null), Album("c", "кипр и море", null, 1, null))
+        assertEquals(listOf("a", "c"), matchingAlbums(albums, "КИПР").map { it.key })
+        assertEquals(emptyList<Album>(), matchingAlbums(albums, "  "))
+        assertEquals(1, matchingAlbums(albums, "кипр", max = 1).size)
+    }
+
+    @Test
+    fun `the search section goes to its first result, then home`() {
+        assertEquals(BackAction.FocusFirstItem, back(Tab.Search))
+        assertEquals(BackAction.GoHome, back(Tab.Search, first = true))
+    }
+
+    @Test
+    fun `an album found by a search goes back to the search`() {
+        assertEquals(BackAction.GoSearch, back(Tab.Albums, album = true, fromSearch = true))
+        assertEquals(BackAction.CloseAlbum, back(Tab.Albums, album = true))
     }
 }

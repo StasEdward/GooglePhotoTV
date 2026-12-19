@@ -19,6 +19,9 @@ import com.jjmluz.photostv.data.OnThisDay
 import com.jjmluz.photostv.data.Page
 import com.jjmluz.photostv.data.Person
 import com.jjmluz.photostv.data.Profile
+import com.jjmluz.photostv.data.RecentSearches
+import com.jjmluz.photostv.data.SearchHistory
+import com.jjmluz.photostv.data.addRecent
 import com.jjmluz.photostv.data.endOnRefusal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -30,7 +33,7 @@ import java.time.ZoneOffset
 
 private const val TAG = "PhotosTV"
 
-enum class Tab { Home, Photos, Albums, Favorites, People }
+enum class Tab { Home, Photos, Albums, Favorites, People, Search }
 
 sealed interface AuthState {
     data object Checking : AuthState
@@ -132,6 +135,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var viewer by mutableStateOf<Viewer?>(null)
         private set
 
+    /** The words last searched for, and what was found; no results before the first search. */
+    var searchQuery by mutableStateOf("")
+        private set
+    var searchResults by mutableStateOf<MediaGrid?>(null)
+        private set
+
+    /** The searches made on this TV for the current account, newest first. */
+    var recentSearches by mutableStateOf(emptyList<String>())
+
+    /** The album a search found and opened: where focus goes when Back returns to that search. */
+    var searchRestoreKey by mutableStateOf<String?>(null)
+
+    /** The open album was found by the search on the Search page; Back returns there. */
+    private var fromSearch = false
+
+    /** Where [recentSearches] were read from and are saved to: the account connected to, not whichever is current. */
+    private var history: SearchHistory? = null
+        private set
+
     private val locations = mutableMapOf<String, String?>()
 
     init {
@@ -155,6 +177,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             auth = try {
                 AuthState.SignedIn(api.connect()).also {
                     loadProfile(it.account)
+                    val store = RecentSearches(app, app.account.email)
+                    history = SearchHistory(store.list) { store.list = it }.also { recentSearches = it.recent }
                     photos.feed.refresh()
                     albums.refresh()
                     favorites.feed.refresh()
@@ -243,6 +267,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         homeFocusedKey = null
         homeOrigin = null
         homeScrolled = false
+        searchQuery = ""
+        searchResults = null
+        recentSearches = emptyList()
+        history = null
+        fromSearch = false
+        searchRestoreKey = null
         showcaseIndex = 0
         onThisDay.clear()
         locations.clear()
@@ -276,12 +306,46 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (target == Tab.People && tab == Tab.People) openPerson = null
         // Choosing a section by hand ends the trip that started on Home.
         homeOrigin = null
+        fromSearch = false
         tab = target
+    }
+
+    /** Looks for [query] in the library and remembers it among the recent searches; a blank one does nothing. */
+    fun search(query: String) {
+        val words = query.replace(Regex("\\s+"), " ").trim()
+        if (words.isEmpty()) return
+        searchQuery = words
+        searchRestoreKey = null
+        searchResults = MediaGrid(Feed(viewModelScope, MediaItem::key, fetch = { page -> endOnRefusal(page) { api.search(words, it) } }))
+            .also { it.feed.loadMore() }
+        recentSearches = history?.add(words) ?: addRecent(recentSearches, words)
+    }
+
+    /** Ends the search: no words, no results, the page as it was before the first one. */
+    fun clearSearch() {
+        searchQuery = ""
+        searchResults = null
+        searchRestoreKey = null
+    }
+
+    /** Forgets the recent searches of this account. */
+    fun clearRecentSearches() {
+        history?.clear()
+        recentSearches = emptyList()
+    }
+
+    /** Opens an album found by its name, in Albums; Back then returns to the search. */
+    fun openAlbumFromSearch(album: Album) {
+        openAlbum(album)
+        homeOrigin = null
+        fromSearch = true
+        tab = Tab.Albums
     }
 
     /** Opens [album] in Albums; Back then returns to Home, to the element named [returnKey]. */
     fun openAlbumFromHome(album: Album, returnKey: String) {
         openAlbum(album)
+        fromSearch = false
         homeOrigin = returnKey
         tab = Tab.Albums
     }
@@ -374,11 +438,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun back(): Boolean {
         val toFirst = firstItemMove()
         val inRows = homeFocusedKey?.startsWith(HERO_PREFIX) == false
-        when (backAction(tab, openAlbum != null, openPerson != null, homeOrigin != null, onFirstItem = toFirst == null, homeFocusInRows = inRows)) {
+        when (backAction(tab, openAlbum != null, openPerson != null, homeOrigin != null, onFirstItem = toFirst == null, homeFocusInRows = inRows, openedFromSearch = fromSearch)) {
             BackAction.CloseAlbum -> openAlbum = null
             BackAction.ClosePerson -> openPerson = null
             BackAction.FocusFirstItem -> toFirst?.invoke()
             BackAction.GoHome -> goHome()
+            BackAction.GoSearch -> {
+                // As with what Home opened: the album closes, and Albums shows its list next time.
+                searchRestoreKey = openAlbum?.album?.key
+                openAlbum = null
+                albumsRestoreKey = null
+                fromSearch = false
+                tab = Tab.Search
+            }
             BackAction.FocusShowcase -> homeRestoreKey = HERO_PLAY
             BackAction.Exit -> return false
         }
@@ -436,5 +508,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Tab.People -> people.state.value.items.firstOrNull()?.key
             ?.takeIf { peopleFocusedKey != it }
             ?.let { first -> { peopleRestoreKey = first } }
+        Tab.Search -> searchResults?.let { grid ->
+            grid.feed.state.value.items.firstOrNull()?.key
+                ?.takeIf { grid.focusedKey != it }
+                ?.let { first -> { grid.restoreKey = first } }
+        }
     }
 }

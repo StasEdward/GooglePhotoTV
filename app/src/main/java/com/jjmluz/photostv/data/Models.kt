@@ -88,6 +88,9 @@ data class Person(
 
 data class Page<T>(val items: List<T>, val nextPageId: String?)
 
+/** This page, as the last one if it has nothing on it: a list is not followed past an empty page, whatever the page says comes next. */
+fun <T> Page<T>.endIfEmpty(): Page<T> = if (items.isEmpty()) copy(nextPageId = null) else this
+
 /** The signed-in Google account, for the avatar in the top bar. */
 data class Profile(val name: String?, val email: String?, val pictureUrl: String?) {
     /** Google account pictures take a size suffix like `=s96-c`. */

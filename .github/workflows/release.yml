@@ -1,18 +1,49 @@
 name: Release
 
-# Push a tag like v1.2.3 to build signed APKs of both apps and publish them as a GitHub release.
+# Builds signed APKs of the TV app and the phone app and publishes them as a GitHub release.
+# Either run it by hand (Actions > Release > Run workflow) with a version like 1.2.3, which tags
+# the latest commit of main, or push a tag like v1.2.3.
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, like 1.2.3
+        required: true
+        type: string
   push:
     tags: ['v*.*.*']
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Check the version and the signing secrets
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Run the release from main"; exit 1; }
+            version="${INPUT_VERSION#v}"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::The version must look like 1.2.3"; exit 1; }
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS; do
+            [ -n "${!name}" ] || { echo "::error::The repository secret $name is not set (see README, Releases)"; exit 1; }
+          done
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
@@ -43,7 +74,7 @@ jobs:
         run: ./gradlew testDebugUnitTest
 
       - name: Build release APKs
-        run: ./gradlew assembleRelease -PappVersion="${GITHUB_REF_NAME#v}"
+        run: ./gradlew assembleRelease -PappVersion="$VERSION"
 
       - name: Check the APKs are signed with the release key
         run: |
@@ -58,9 +89,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
           mkdir dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/photos-tv-$version.apk"
-          cp phone/build/outputs/apk/release/phone-release.apk "dist/photos-tv-phone-$version.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/photos-tv-$VERSION.apk"
+          cp phone/build/outputs/apk/release/phone-release.apk "dist/photos-tv-phone-$VERSION.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          # A run by hand creates the tag, on the commit it built; a pushed tag must be there already.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then tag=(--target "$GITHUB_SHA"); else tag=(--verify-tag); fi
+          gh release create "v$VERSION" dist/* --title "v$VERSION" --generate-notes "${tag[@]}"

@@ -1,6 +1,12 @@
 package com.jjmluz.photostv
 
+import android.app.Activity
+import android.app.Application
 import android.os.Build
+import android.os.Bundle
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.jjmluz.photostv.data.Album
 import com.jjmluz.photostv.data.MediaItem
 import com.jjmluz.photostv.data.Page
@@ -26,6 +32,29 @@ private const val PAGE = 60
 private val onEmulator = Build.HARDWARE == "ranchu" || Build.FINGERPRINT.contains("generic")
 
 fun demoApi(): PhotosApi? = if (onEmulator) DemoPhotosApi() else null
+
+/**
+ * On an emulator shaped like a phone, hides the phone's status and navigation bars: a TV has none,
+ * and they would sit over the top bar and the photos.
+ */
+fun demoBars(app: Application) {
+    if (!onEmulator) return
+    app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityResumed(activity: Activity) {
+            WindowCompat.getInsetsController(activity.window, activity.window.decorView).run {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityStarted(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    })
+}
 
 /** Public sample clips of different lengths, standing in for the library's videos. */
 private val sampleVideos = listOf(
@@ -119,6 +148,17 @@ private class DemoPhotosApi : PhotosApi(OkHttpClient()) {
 
     override suspend fun personItems(person: Person, pageId: String?): Page<MediaItem> =
         slice(items.filterIndexed { i, _ -> i % 3 == peopleList.indexOfFirst { it.key == person.key } % 3 }, pageId)
+
+    private var failed = false
+
+    /** Searching for "fail" fails the first time, to see the error page and its Retry. */
+    override suspend fun search(query: String, pageId: String?): Page<MediaItem> {
+        if (query == "fail" && !failed) {
+            failed = true
+            throw java.io.IOException("Demo: the first search for \"fail\" fails")
+        }
+        return slice(items.filterIndexed { i, _ -> (i + query.length) % 3 == 0 }, pageId)
+    }
 
     override suspend fun favorites(pageId: String?): Page<MediaItem> =
         slice(items.filterIndexed { i, _ -> i % 5 == 0 }, pageId)

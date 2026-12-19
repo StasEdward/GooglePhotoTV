@@ -1,5 +1,6 @@
 package com.jjmluz.photostv
 
+import android.app.Application
 import com.jjmluz.photostv.data.PhotosApi
 import okhttp3.Interceptor
 
@@ -8,3 +9,5 @@ import okhttp3.Interceptor
 fun demoApi(): PhotosApi? = null
 
 fun demoImages(): Interceptor? = null
+
+fun demoBars(app: Application) = Unit

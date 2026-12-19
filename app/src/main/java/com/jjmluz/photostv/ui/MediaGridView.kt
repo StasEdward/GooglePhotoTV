@@ -99,6 +99,9 @@ fun MediaGridView(
     val context = LocalContext.current
     val loader = SingletonImageLoader.get(context)
     val sizes = rememberViewerSizes()
+    // Retry was pressed on the error page: that page goes away with focus on it, so the first
+    // item takes focus when the list comes.
+    var retried by remember { mutableStateOf(false) }
 
     if (state.items.isEmpty()) {
         // An empty page with more to come (e.g. right after a date jump): keep loading.
@@ -106,11 +109,18 @@ fun MediaGridView(
             LaunchedEffect(state) { grid.feed.loadMore() }
         }
         when {
-            state.error != null -> FeedError(state.error!!, grid.feed::refresh, onSignIn)
+            state.error != null -> FeedError(state.error!!, { retried = true; grid.feed.refresh() }, onSignIn)
             state.endReached -> MessageScreen(stringResource(emptyTitle), stringResource(emptyMessage), icon = Icons.Outlined.PhotoLibrary)
             else -> LoadingScreen()
         }
         return
+    }
+
+    if (retried) {
+        LaunchedEffect(Unit) {
+            grid.restoreKey = state.items.first().key
+            retried = false
+        }
     }
 
     // Bring the item to restore on screen; the tile itself takes focus when composed.
