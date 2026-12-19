@@ -93,4 +93,18 @@ class NavigationTest {
         assertFalse(needsMoreAlbums(count = 1, loading = false, endReached = true, failed = false))
         assertFalse(needsMoreAlbums(count = 1, loading = false, endReached = false, failed = true))
     }
+
+    @Test
+    fun `albums are matched by a part of their title, whatever its case`() {
+        val albums = listOf(Album("a", "Кипр 04.2023", null, 1, null), Album("b", "Wedding", null, 1, null), Album("c", "кипр и море", null, 1, null))
+        assertEquals(listOf("a", "c"), matchingAlbums(albums, "КИПР").map { it.key })
+        assertEquals(emptyList<Album>(), matchingAlbums(albums, "  "))
+        assertEquals(1, matchingAlbums(albums, "кипр", max = 1).size)
+    }
+
+    @Test
+    fun `the search section goes to its first result, then home`() {
+        assertEquals(BackAction.FocusFirstItem, back(Tab.Search))
+        assertEquals(BackAction.GoHome, back(Tab.Search, first = true))
+    }
 }

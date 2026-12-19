@@ -1,0 +1,30 @@
+package com.jjmluz.photostv.data
+
+import android.content.Context
+
+/** How many searches are remembered. */
+private const val MAX_RECENT = 8
+
+/**
+ * [recent] with [query] put first: trimmed, on one line, and taking the place of the same words
+ * searched for before, whatever their case. Only the newest [max] are kept; a query of nothing
+ * but spaces changes nothing.
+ */
+fun addRecent(recent: List<String>, query: String, max: Int = MAX_RECENT): List<String> {
+    val clean = query.replace(Regex("\\s+"), " ").trim()
+    if (clean.isEmpty()) return recent
+    return (listOf(clean) + recent.filterNot { it.equals(clean, ignoreCase = true) }).take(max)
+}
+
+/** The searches made on this TV for [account], newest first. They stay on the TV. */
+class RecentSearches(context: Context, account: String?) {
+    private val prefs = context.getSharedPreferences("search", Context.MODE_PRIVATE)
+    private val key = "recent:${account.orEmpty()}"
+
+    var list: List<String>
+        get() = prefs.getString(key, null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+        set(value) = prefs.edit().putString(key, value.joinToString("\n")).apply()
+
+    /** Forgets them, when the account is signed out. */
+    fun clear() = prefs.edit().remove(key).apply()
+}

@@ -84,3 +84,10 @@ fun recentCards(items: List<MediaItem>, atTop: Boolean, limit: Int = 15): List<M
  */
 fun needsMoreAlbums(count: Int, loading: Boolean, endReached: Boolean, failed: Boolean, wanted: Int = 15): Boolean =
     !loading && !endReached && !failed && count < wanted
+
+/** The albums whose title has [query] in it, whatever its case: what a search shows above its photos. */
+fun matchingAlbums(albums: List<Album>, query: String, max: Int = 10): List<Album> {
+    val words = query.trim()
+    if (words.isEmpty()) return emptyList()
+    return albums.filter { it.title.contains(words, ignoreCase = true) }.take(max)
+}

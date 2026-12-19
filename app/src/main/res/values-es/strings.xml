@@ -7,6 +7,7 @@
     <string name="tab_albums">Álbumes</string>
     <string name="tab_favorites">Favoritos</string>
     <string name="tab_people">Personas</string>
+    <string name="tab_search">Buscar</string>
 
     <!-- Inicio de sesión -->
     <string name="sign_in">Iniciar sesión</string>
@@ -40,6 +41,11 @@
     <string name="people_empty">No hay personas</string>
     <string name="people_empty_message">Las personas y mascotas que Google Fotos reconozca aparecen aquí.</string>
     <string name="person_unnamed">Sin nombre</string>
+    <string name="search_hint">¿Qué buscas?</string>
+    <string name="search_speak">Hablar</string>
+    <string name="search_recent">Búsquedas recientes</string>
+    <string name="search_empty">No se encontró nada</string>
+    <string name="search_empty_message">Prueba con otras palabras.</string>
     <plurals name="item_count">
         <item quantity="one">%d elemento</item>
         <item quantity="many">%d elementos</item>

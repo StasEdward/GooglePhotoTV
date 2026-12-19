@@ -20,6 +20,7 @@ import com.jjmluz.photostv.data.GoogleAccount
 import com.jjmluz.photostv.data.Jamendo
 import com.jjmluz.photostv.data.PairingServer
 import com.jjmluz.photostv.data.PhotosApi
+import com.jjmluz.photostv.data.RecentSearches
 import com.jjmluz.photostv.data.SlideshowSettings
 import com.jjmluz.photostv.frame.FrameState
 import com.jjmluz.photostv.frame.PrefsFrameStore
@@ -131,6 +132,7 @@ class PhotosTvApp : Application(), SingletonImageLoader.Factory {
     suspend fun signOut() {
         // The photo frame's place in this account's albums goes with the account.
         PrefsFrameStore(this, account.email).clear()
+        RecentSearches(this, account.email).clear()
         frame.forget()
         account.forget()
         clearWebSession()

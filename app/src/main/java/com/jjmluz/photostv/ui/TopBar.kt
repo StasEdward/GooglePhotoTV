@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -68,6 +70,7 @@ private val Tab.label: Int
         Tab.Albums -> R.string.tab_albums
         Tab.Favorites -> R.string.tab_favorites
         Tab.People -> R.string.tab_people
+        Tab.Search -> R.string.tab_search
     }
 
 private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")
@@ -138,6 +141,8 @@ fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifie
             tabs.forEachIndexed { i, tab ->
                 SectionLabel(
                     text = stringResource(tab.label),
+                    // Search is a magnifier, as everywhere; its name is what a screen reader says.
+                    icon = if (tab == Tab.Search) Icons.Outlined.Search else null,
                     selected = i == selected,
                     onClick = { vm.select(tab) },
                     modifier = Modifier
@@ -169,7 +174,7 @@ fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifie
 
 /** A section's name: bold over a white line when it is the one showing, framed while focused. */
 @Composable
-private fun SectionLabel(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun SectionLabel(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     val shape = RoundedCornerShape(10.dp)
     Surface(
         onClick = onClick,
@@ -187,7 +192,11 @@ private fun SectionLabel(text: String, selected: Boolean, onClick: () -> Unit, m
         border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(3.dp, FocusMint), shape = shape)),
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).width(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            if (icon != null) {
+                Icon(icon, contentDescription = text, modifier = Modifier.size(22.dp))
+            } else {
+                Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            }
             Box(
                 Modifier
                     .padding(top = 5.dp)

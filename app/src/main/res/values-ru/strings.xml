@@ -7,6 +7,7 @@
     <string name="tab_albums">Альбомы</string>
     <string name="tab_favorites">Избранное</string>
     <string name="tab_people">Люди</string>
+    <string name="tab_search">Поиск</string>
 
     <!-- Вход -->
     <string name="sign_in">Вход</string>
@@ -40,6 +41,11 @@
     <string name="people_empty">Нет людей</string>
     <string name="people_empty_message">Здесь появятся люди и питомцы, которых распознал Google Фото.</string>
     <string name="person_unnamed">Без имени</string>
+    <string name="search_hint">Что ищем?</string>
+    <string name="search_speak">Сказать</string>
+    <string name="search_recent">Недавние запросы</string>
+    <string name="search_empty">Ничего не найдено</string>
+    <string name="search_empty_message">Попробуйте другие слова.</string>
     <plurals name="item_count">
         <item quantity="one">%d объект</item>
         <item quantity="few">%d объекта</item>

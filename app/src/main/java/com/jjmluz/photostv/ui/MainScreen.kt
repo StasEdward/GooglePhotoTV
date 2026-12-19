@@ -30,6 +30,7 @@ fun MainScreen(vm: MainViewModel) {
                     Tab.Albums -> AlbumsTab(vm)
                     Tab.Favorites -> FavoritesTab(vm)
                     Tab.People -> PeopleTab(vm)
+                    Tab.Search -> SearchTab(vm)
                 }
             }
         }

@@ -19,6 +19,8 @@ import com.jjmluz.photostv.data.OnThisDay
 import com.jjmluz.photostv.data.Page
 import com.jjmluz.photostv.data.Person
 import com.jjmluz.photostv.data.Profile
+import com.jjmluz.photostv.data.RecentSearches
+import com.jjmluz.photostv.data.addRecent
 import com.jjmluz.photostv.data.endOnRefusal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -30,7 +32,7 @@ import java.time.ZoneOffset
 
 private const val TAG = "PhotosTV"
 
-enum class Tab { Home, Photos, Albums, Favorites, People }
+enum class Tab { Home, Photos, Albums, Favorites, People, Search }
 
 sealed interface AuthState {
     data object Checking : AuthState
@@ -132,6 +134,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var viewer by mutableStateOf<Viewer?>(null)
         private set
 
+    /** The words last searched for, and what was found; no results before the first search. */
+    var searchQuery by mutableStateOf("")
+        private set
+    var searchResults by mutableStateOf<MediaGrid?>(null)
+        private set
+
+    /** The searches made on this TV for the current account, newest first. */
+    var recentSearches by mutableStateOf(emptyList<String>())
+        private set
+
     private val locations = mutableMapOf<String, String?>()
 
     init {
@@ -155,6 +167,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             auth = try {
                 AuthState.SignedIn(api.connect()).also {
                     loadProfile(it.account)
+                    recentSearches = RecentSearches(app, app.account.email).list
                     photos.feed.refresh()
                     albums.refresh()
                     favorites.feed.refresh()
@@ -243,6 +256,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         homeFocusedKey = null
         homeOrigin = null
         homeScrolled = false
+        searchQuery = ""
+        searchResults = null
+        recentSearches = emptyList()
         showcaseIndex = 0
         onThisDay.clear()
         locations.clear()
@@ -277,6 +293,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Choosing a section by hand ends the trip that started on Home.
         homeOrigin = null
         tab = target
+    }
+
+    /** Looks for [query] in the library and remembers it among the recent searches; a blank one does nothing. */
+    fun search(query: String) {
+        val words = query.replace(Regex("\\s+"), " ").trim()
+        if (words.isEmpty()) return
+        searchQuery = words
+        searchResults = MediaGrid(Feed(viewModelScope, MediaItem::key, fetch = { page -> endOnRefusal(page) { api.search(words, it) } }))
+            .also { it.feed.loadMore() }
+        recentSearches = addRecent(recentSearches, words).also { RecentSearches(app, app.account.email).list = it }
+    }
+
+    /** Opens an album found by its name, in Albums. */
+    fun openAlbumFromSearch(album: Album) {
+        openAlbum(album)
+        homeOrigin = null
+        tab = Tab.Albums
     }
 
     /** Opens [album] in Albums; Back then returns to Home, to the element named [returnKey]. */
@@ -436,5 +469,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Tab.People -> people.state.value.items.firstOrNull()?.key
             ?.takeIf { peopleFocusedKey != it }
             ?.let { first -> { peopleRestoreKey = first } }
+        Tab.Search -> searchResults?.let { grid ->
+            grid.feed.state.value.items.firstOrNull()?.key
+                ?.takeIf { grid.focusedKey != it }
+                ?.let { first -> { grid.restoreKey = first } }
+        }
     }
 }
