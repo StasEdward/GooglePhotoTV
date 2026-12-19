@@ -2,6 +2,7 @@
     <string name="app_name">Photos</string>
 
     <!-- Onglets -->
+    <string name="tab_home">Accueil</string>
     <string name="tab_photos">Photos</string>
     <string name="tab_albums">Albums</string>
     <string name="tab_favorites">Favoris</string>
@@ -56,6 +57,7 @@
 
     <!-- Diaporama -->
     <string name="slideshow">Diaporama</string>
+    <string name="open">Ouvrir</string>
     <string name="slideshow_start">Lancer le diaporama</string>
     <string name="slideshow_resume">Reprendre le diaporama</string>
     <string name="slideshow_from_here">À partir de cette photo</string>

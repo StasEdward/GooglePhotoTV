@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -24,15 +23,7 @@ import java.time.YearMonth
 @Composable
 fun PhotosTab(vm: MainViewModel) {
     val grid = vm.photos
-    // On first launch, start with the newest photo focused instead of the tabs.
     val items by grid.feed.state.collectAsStateWithLifecycle()
-    val hasItems = items.items.isNotEmpty()
-    LaunchedEffect(hasItems) {
-        if (hasItems && !vm.initialFocusDone) {
-            vm.initialFocusDone = true
-            grid.restoreKey = items.items.first().key
-        }
-    }
     val months by vm.months.months.collectAsStateWithLifecycle()
     val byKey = remember(items.items) { items.items.associateBy { it.key } }
     // The first photo on screen: sets the heading, the panel's current month and where focus returns on close.

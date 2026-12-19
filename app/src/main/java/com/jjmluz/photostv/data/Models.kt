@@ -2,6 +2,7 @@ package com.jjmluz.photostv.data
 
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.YearMonth
 import java.time.ZoneOffset
 
 data class MediaItem(
@@ -58,7 +59,14 @@ data class Album(
     val itemCount: Int,
     /** Present for shared albums; required to page through their items. */
     val authKey: String?,
+    /** When its oldest and newest items were taken, in UTC epoch millis, if Google Photos says. */
+    val startMs: Long? = null,
+    val endMs: Long? = null,
 ) {
+    /** The month the album starts in. */
+    val month: YearMonth?
+        get() = startMs?.let { YearMonth.from(Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC)) }
+
     fun coverUrl(px: Int) = coverUrl(px, px)
 
     /** The cover cropped to [w] by [h]. */

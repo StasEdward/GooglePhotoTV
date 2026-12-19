@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -25,7 +26,7 @@ import java.time.ZoneOffset
 
 private const val TAG = "PhotosTV"
 
-enum class Tab { Photos, Albums, Favorites, People }
+enum class Tab { Home, Photos, Albums, Favorites, People }
 
 sealed interface AuthState {
     data object Checking : AuthState
@@ -51,7 +52,8 @@ class PersonPage(val person: Person, val grid: MediaGrid) {
     var focusedOnce = false
 }
 
-class Viewer(val grid: MediaGrid, val startIndex: Int)
+/** [slideshow]: start playing at once. [homeKey]: the Home element it was opened from, if it was. */
+class Viewer(val grid: MediaGrid, val startIndex: Int, val slideshow: Boolean = false, val homeKey: String? = null)
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as PhotosTvApp
@@ -77,11 +79,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var connecting: Job? = null
 
-    var tab by mutableStateOf(Tab.Photos)
+    var tab by mutableStateOf(Tab.Home)
         private set
 
-    /** Whether the timeline has already pulled focus away from the drawer at startup. */
-    var initialFocusDone = false
+    /** The Home element to give focus to when Home next shows; Home clears it once it has. */
+    var homeRestoreKey by mutableStateOf<String?>(HERO_PLAY)
+
+    /** The Home element that has focus right now, if any. */
+    var homeFocusedKey: String? = null
+
+    /** Which of the showcase's albums is showing; kept here so it survives the viewer. */
+    var showcaseIndex by mutableIntStateOf(0)
+
+    /** The Home element the open album or person was opened from; null when it wasn't opened from Home. */
+    private var homeOrigin: String? = null
 
     val photos = MediaGrid(
         Feed(viewModelScope, MediaItem::key, api::timeline, seek = { api.timelineAt(it) }, timeOf = MediaItem::timestamp),
@@ -217,8 +228,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         openAlbum = null
         openPerson = null
         viewer = null
-        tab = Tab.Photos
-        initialFocusDone = false
+        tab = Tab.Home
+        homeRestoreKey = HERO_PLAY
+        homeFocusedKey = null
+        homeOrigin = null
+        showcaseIndex = 0
         locations.clear()
         photos.restoreKey = null
         photos.focusedKey = null
@@ -248,7 +262,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Re-selecting Albums while inside an album goes back to the album list.
         if (target == Tab.Albums && tab == Tab.Albums) openAlbum = null
         if (target == Tab.People && tab == Tab.People) openPerson = null
+        // Choosing a section by hand ends the trip that started on Home.
+        homeOrigin = null
         tab = target
+    }
+
+    /** Opens [album] in Albums; Back then returns to Home, to the element named [returnKey]. */
+    fun openAlbumFromHome(album: Album, returnKey: String) {
+        openAlbum(album)
+        homeOrigin = returnKey
+        tab = Tab.Albums
+    }
+
+    /** Opens [person] in People; Back then returns to Home, to the element named [returnKey]. */
+    fun openPersonFromHome(person: Person, returnKey: String) {
+        openPerson(person)
+        homeOrigin = returnKey
+        tab = Tab.People
+    }
+
+    /** Opens the viewer over Home; closing it returns focus to the element named [returnKey]. */
+    fun openViewerFromHome(grid: MediaGrid, index: Int, returnKey: String, slideshow: Boolean = false) {
+        viewer = Viewer(grid, index, slideshow, homeKey = returnKey)
+    }
+
+    /** Plays [album] as a slideshow from its first photo, over Home. */
+    fun playAlbum(album: Album, returnKey: String) {
+        val grid = MediaGrid(Feed(viewModelScope, MediaItem::key, fetch = { api.albumItems(album, it) }))
+        grid.feed.loadMore()
+        openViewerFromHome(grid, 0, returnKey, slideshow = true)
     }
 
     /** Moves the Fotos grid to the newest photo of [month], loading from there if needed. */
@@ -300,7 +342,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun closeViewer(lastKey: String?) {
-        viewer?.grid?.restoreKey = lastKey
+        val closing = viewer
+        // Opened from Home: back to the card or button it came from, not into a grid.
+        if (closing?.homeKey != null) homeRestoreKey = closing.homeKey else closing?.grid?.restoreKey = lastKey
         viewer = null
     }
 
@@ -309,45 +353,69 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Returns false when that item already has focus, i.e. there is nothing left to go back to.
      */
     fun back(): Boolean {
-        when {
-            openAlbum != null && tab == Tab.Albums -> openAlbum = null
-            openPerson != null && tab == Tab.People -> openPerson = null
-            else -> return toFirstItem()
+        val toFirst = firstItemMove()
+        val inRows = homeFocusedKey?.startsWith(HERO_PREFIX) == false
+        when (backAction(tab, openAlbum != null, openPerson != null, homeOrigin != null, onFirstItem = toFirst == null, homeFocusInRows = inRows)) {
+            BackAction.CloseAlbum -> openAlbum = null
+            BackAction.ClosePerson -> openPerson = null
+            BackAction.FocusFirstItem -> toFirst?.invoke()
+            BackAction.GoHome -> goHome()
+            BackAction.FocusShowcase -> homeRestoreKey = HERO_PLAY
+            BackAction.Exit -> return false
         }
         return true
     }
 
-    private fun toFirstItem(): Boolean {
-        when (tab) {
-            Tab.Photos -> {
-                val state = photos.feed.state.value
-                val first = state.items.firstOrNull()?.key ?: return false
-                if (state.atTop) {
-                    if (photos.focusedKey == first) return false
-                    photos.restoreKey = first
-                } else {
-                    // After a date jump the newest photos aren't loaded: start over from the top.
-                    photos.feed.jumpTo(System.currentTimeMillis() + 2 * 24 * 60 * 60 * 1000L) { items ->
-                        photos.restoreKey = items.firstOrNull()?.key
-                    }
-                }
+    /** Shows Home with focus where an album or person was opened from, else on the showcase. */
+    private fun goHome() {
+        val origin = homeOrigin
+        if (origin != null) {
+            // What Home opened closes with it, so its section shows its list next time.
+            // Nor does that list pull focus to it: the next visit starts from the top bar.
+            if (tab == Tab.Albums) {
+                openAlbum = null
+                albumsRestoreKey = null
             }
-            Tab.Albums -> {
-                val first = albums.state.value.items.firstOrNull()?.key ?: return false
-                if (albumsFocusedKey == first) return false
-                albumsRestoreKey = first
-            }
-            Tab.Favorites -> {
-                val first = favorites.feed.state.value.items.firstOrNull()?.key ?: return false
-                if (favorites.focusedKey == first) return false
-                favorites.restoreKey = first
-            }
-            Tab.People -> {
-                val first = people.state.value.items.firstOrNull()?.key ?: return false
-                if (peopleFocusedKey == first) return false
-                peopleRestoreKey = first
+            if (tab == Tab.People) {
+                openPerson = null
+                peopleRestoreKey = null
             }
         }
-        return true
+        homeOrigin = null
+        homeRestoreKey = origin ?: HERO_PLAY
+        tab = Tab.Home
+    }
+
+    /** Moves focus to the first item of the list on screen; null when it is already there, or there is none. */
+    private fun firstItemMove(): (() -> Unit)? = when (tab) {
+        Tab.Home -> null
+        Tab.Photos -> {
+            val state = photos.feed.state.value
+            val first = state.items.firstOrNull()?.key
+            when {
+                first == null -> null
+                // After a date jump the newest photos aren't loaded: start over from the top.
+                !state.atTop -> {
+                    {
+                        photos.feed.jumpTo(System.currentTimeMillis() + 2 * 24 * 60 * 60 * 1000L) { items ->
+                            photos.restoreKey = items.firstOrNull()?.key
+                        }
+                    }
+                }
+                photos.focusedKey == first -> null
+                else -> {
+                    { photos.restoreKey = first }
+                }
+            }
+        }
+        Tab.Albums -> albums.state.value.items.firstOrNull()?.key
+            ?.takeIf { albumsFocusedKey != it }
+            ?.let { first -> { albumsRestoreKey = first } }
+        Tab.Favorites -> favorites.feed.state.value.items.firstOrNull()?.key
+            ?.takeIf { favorites.focusedKey != it }
+            ?.let { first -> { favorites.restoreKey = first } }
+        Tab.People -> people.state.value.items.firstOrNull()?.key
+            ?.takeIf { peopleFocusedKey != it }
+            ?.let { first -> { peopleRestoreKey = first } }
     }
 }

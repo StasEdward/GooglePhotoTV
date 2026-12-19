@@ -98,6 +98,7 @@ import coil3.toBitmap
 import com.jjmluz.photostv.R
 import com.jjmluz.photostv.Viewer
 import com.jjmluz.photostv.app
+import com.jjmluz.photostv.firstPhotoIndex
 import com.jjmluz.photostv.data.BackgroundMusic
 import com.jjmluz.photostv.data.SlideshowMode
 import com.jjmluz.photostv.data.MediaItem
@@ -220,6 +221,18 @@ fun ViewerScreen(viewer: Viewer, locationOf: suspend (MediaItem) -> String?, onC
     fun startSlideshow() {
         if (item == null || item.isVideo) return
         zoom.zoomOut()
+        slideshow = true
+        paused = false
+        status++
+    }
+
+    // Opened to play (Home's "Slideshow"): start on the first photo once there is one, a single time.
+    var autoStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(items.isNotEmpty()) {
+        if (!viewer.slideshow || autoStarted || items.isEmpty()) return@LaunchedEffect
+        autoStarted = true
+        val first = firstPhotoIndex(items, viewer.startIndex) ?: return@LaunchedEffect
+        index = first
         slideshow = true
         paused = false
         status++

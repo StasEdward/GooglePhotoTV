@@ -2,6 +2,7 @@
     <string name="app_name">Fotos</string>
 
     <!-- Pestañas -->
+    <string name="tab_home">Inicio</string>
     <string name="tab_photos">Fotos</string>
     <string name="tab_albums">Álbumes</string>
     <string name="tab_favorites">Favoritos</string>
@@ -56,6 +57,7 @@
 
     <!-- Presentación -->
     <string name="slideshow">Presentación</string>
+    <string name="open">Abrir</string>
     <string name="slideshow_start">Iniciar presentación</string>
     <string name="slideshow_resume">Continuar presentación</string>
     <string name="slideshow_from_here">Desde esta foto</string>

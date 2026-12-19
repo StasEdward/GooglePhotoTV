@@ -285,6 +285,9 @@ open class PhotosApi(
             coverUrl = raw.at(1).at(0).str(),
             itemCount = meta.at(3).long()?.toInt() ?: 0,
             authKey = meta.at(5).str(),
+            // [2] holds the album's dates: [5] and [6] are its oldest and newest items.
+            startMs = meta.at(2).at(5).long(),
+            endMs = meta.at(2).at(6).long(),
         )
     }
 }

@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
+import java.time.YearMonth
 
 class ModelsTest {
 
@@ -74,5 +75,11 @@ class ModelsTest {
     fun `album cover takes a width and a height`() {
         assertEquals("https://lh3/a=w600-h400-c-k-no-rw", Album("k", "t", "https://lh3/a", 3, null).coverUrl(600, 400))
         assertNull(Album("k", "t", null, 3, null).coverUrl(600, 400))
+    }
+
+    @Test
+    fun `an album month comes from its first date`() {
+        assertEquals(YearMonth.of(2026, 6), Album("k", "t", null, 1, null, startMs = 1_780_272_000_000).month)
+        assertNull(Album("k", "t", null, 1, null).month)
     }
 }

@@ -2,6 +2,7 @@
     <string name="app_name">Photos</string>
 
     <!-- Tabs -->
+    <string name="tab_home">Home</string>
     <string name="tab_photos">Photos</string>
     <string name="tab_albums">Albums</string>
     <string name="tab_favorites">Favorites</string>
@@ -55,6 +56,7 @@
 
     <!-- Slideshow -->
     <string name="slideshow">Slideshow</string>
+    <string name="open">Open</string>
     <string name="slideshow_start">Start slideshow</string>
     <string name="slideshow_resume">Resume slideshow</string>
     <string name="slideshow_from_here">From this photo</string>

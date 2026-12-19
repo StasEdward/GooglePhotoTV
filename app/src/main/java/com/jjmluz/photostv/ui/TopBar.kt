@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,6 +35,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +60,7 @@ val TopBarHeight = 64.dp
 @get:StringRes
 private val Tab.label: Int
     get() = when (this) {
+        Tab.Home -> R.string.tab_home
         Tab.Photos -> R.string.tab_photos
         Tab.Albums -> R.string.tab_albums
         Tab.Favorites -> R.string.tab_favorites
@@ -99,9 +102,31 @@ fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifie
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.align(Alignment.CenterStart).size(30.dp),
         )
+        // The label that has focus, or -1 when focus is elsewhere.
+        var focusedIndex by remember { mutableIntStateOf(-1) }
         Row(
-            // Coming up from the page, land on the current section rather than the nearest one.
-            Modifier.align(Alignment.Center).focusRestorer(requesters[selected]).focusGroup(),
+            Modifier
+                .align(Alignment.Center)
+                // Left and right along the row switch section as they go. It is the key press that
+                // switches, not focus arriving: focus also lands here by itself when the page it
+                // was on goes away, and that must not change section.
+                .onPreviewKeyEvent { event ->
+                    val step = when (event.key) {
+                        Key.DirectionRight -> 1
+                        Key.DirectionLeft -> -1
+                        else -> return@onPreviewKeyEvent false
+                    }
+                    val target = focusedIndex + step
+                    if (focusedIndex < 0 || target !in tabs.indices) return@onPreviewKeyEvent false
+                    if (event.type == KeyEventType.KeyDown) {
+                        if (vm.tab != tabs[target]) vm.select(tabs[target])
+                        requesters[target].requestFocus()
+                    }
+                    true
+                }
+                // Coming up from the page, land on the current section rather than the nearest one.
+                .focusRestorer(requesters[selected])
+                .focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -112,8 +137,9 @@ fun TopBar(vm: MainViewModel, transparent: Boolean, modifier: Modifier = Modifie
                     onClick = { vm.select(tab) },
                     modifier = Modifier
                         .focusRequester(requesters[i])
-                        // Switch as focus moves along the row.
-                        .onFocusChanged { if (it.isFocused && vm.tab != tab) vm.select(tab) },
+                        .onFocusChanged {
+                            if (it.isFocused) focusedIndex = i else if (focusedIndex == i) focusedIndex = -1
+                        },
                 )
             }
         }

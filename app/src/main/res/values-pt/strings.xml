@@ -2,6 +2,7 @@
     <string name="app_name">Fotos</string>
 
     <!-- Separadores -->
+    <string name="tab_home">Início</string>
     <string name="tab_photos">Fotos</string>
     <string name="tab_albums">Álbuns</string>
     <string name="tab_favorites">Favoritos</string>
@@ -56,6 +57,7 @@
 
     <!-- Slideshow -->
     <string name="slideshow">Slideshow</string>
+    <string name="open">Abrir</string>
     <string name="slideshow_start">Iniciar slideshow</string>
     <string name="slideshow_resume">Continuar slideshow</string>
     <string name="slideshow_from_here">A partir desta foto</string>
