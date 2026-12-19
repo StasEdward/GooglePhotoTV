@@ -22,7 +22,7 @@
 - Canvas 960×540 dp (1920×1080 px, density 320). Mockup pixels ÷ 2 = dp. Colors from `ui/theme/Theme.kt`: background `#0D1028`.
 - New strings in all six languages (`values`, `-pt`, `-es`, `-fr`, `-de`, `-ru`).
 - The TV's screensaver setting is changed only for a check and restored right after: `settings put secure screensaver_components com.jjmluz.photostv/com.jjmluz.photostv.FrameDream` … `settings delete secure screensaver_components`. Leaving ours assigned is the last step and needs the customer's yes.
-- The TV (`10.100.102.120:5555`) is shared: before taking the screen, check `dumpsys activity activities | grep topResumedActivity`; if another app is in front, wait and report.
+- The TV (`<tv-ip>:5555`) is shared: before taking the screen, check `dumpsys activity activities | grep topResumedActivity`; if another app is in front, wait and report.
 - Work on a branch, one commit per task, no push, no tags. End each commit message with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
 - Checks for every task: `./gradlew.bat --no-daemon --console=plain testDebugUnitTest lintDebug :app:assembleRelease` ends with `BUILD SUCCESSFUL`.
 - Emulator checks use the AVD `photostv_ui` and the debug APK (demo library); dreams do not start there, so the emulator checks the manual start only.
@@ -41,7 +41,7 @@
 
 **Files:** none committed. The working tree holds an uncommitted throwaway: `app/src/main/java/com/jjmluz/photostv/FrameDream.kt` (shows the text "Photo frame test") and its `<service>` entry in `app/src/main/AndroidManifest.xml`. A release build with it is already installed on the TV.
 
-- [ ] **Step 1: Wait for a free TV**, then assign the stub: `adb -s 10.100.102.120:5555 shell settings put secure screensaver_components com.jjmluz.photostv/com.jjmluz.photostv.FrameDream`.
+- [ ] **Step 1: Wait for a free TV**, then assign the stub: `adb -s <tv-ip>:5555 shell settings put secure screensaver_components com.jjmluz.photostv/com.jjmluz.photostv.FrameDream`.
 - [ ] **Step 2: Start it** — `adb … shell am start -n com.android.systemui/.Somnambulator`. Expected within 5 s: `dumpsys dreams` names `com.jjmluz.photostv/.FrameDream` as the current dream and a screenshot shows "Photo frame test" on the navy background.
 - [ ] **Step 3: Stop it** with `adb … shell input keyevent BACK`; `dumpsys dreams` shows no current dream.
 - [ ] **Step 4: Restore** — `adb … shell settings delete secure screensaver_components`; `settings get secure screensaver_components` prints `null`.
