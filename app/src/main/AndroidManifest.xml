@@ -33,5 +33,17 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
             android:exported="false"
             android:screenOrientation="landscape" />
+
+        <!-- The photo frame as a screensaver the TV can be told to use. -->
+        <service
+            android:name=".FrameDream"
+            android:exported="true"
+            android:label="@string/photo_frame"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
