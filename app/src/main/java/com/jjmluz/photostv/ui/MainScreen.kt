@@ -33,6 +33,6 @@ fun MainScreen(vm: MainViewModel) {
                 }
             }
         }
-        TopBar(vm, transparent = home)
+        TopBar(vm, transparent = home && !vm.homeScrolled)
     }
 }

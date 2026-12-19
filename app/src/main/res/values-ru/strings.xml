@@ -59,6 +59,14 @@
     <!-- Слайд-шоу -->
     <string name="slideshow">Слайд-шоу</string>
     <string name="open">Открыть</string>
+    <string name="row_on_this_day">В этот день</string>
+    <string name="row_recent">Недавние</string>
+    <plurals name="years_ago">
+        <item quantity="one">%d год назад</item>
+        <item quantity="few">%d года назад</item>
+        <item quantity="many">%d лет назад</item>
+        <item quantity="other">%d года назад</item>
+    </plurals>
     <string name="slideshow_start">Начать слайд-шоу</string>
     <string name="slideshow_resume">Продолжить слайд-шоу</string>
     <string name="slideshow_from_here">С этого фото</string>

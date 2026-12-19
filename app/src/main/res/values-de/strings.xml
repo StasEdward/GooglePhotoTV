@@ -57,6 +57,12 @@
     <!-- Diashow -->
     <string name="slideshow">Diashow</string>
     <string name="open">Öffnen</string>
+    <string name="row_on_this_day">An diesem Tag</string>
+    <string name="row_recent">Zuletzt</string>
+    <plurals name="years_ago">
+        <item quantity="one">vor %d Jahr</item>
+        <item quantity="other">vor %d Jahren</item>
+    </plurals>
     <string name="slideshow_start">Diashow starten</string>
     <string name="slideshow_resume">Diashow fortsetzen</string>
     <string name="slideshow_from_here">Ab diesem Foto</string>

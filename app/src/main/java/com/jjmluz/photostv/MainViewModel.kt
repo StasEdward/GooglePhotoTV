@@ -10,10 +10,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.jjmluz.photostv.data.Album
+import com.jjmluz.photostv.data.DayMemory
 import com.jjmluz.photostv.data.Feed
 import com.jjmluz.photostv.data.MediaItem
 import com.jjmluz.photostv.data.MonthIndex
 import com.jjmluz.photostv.data.NotSignedInException
+import com.jjmluz.photostv.data.OnThisDay
+import com.jjmluz.photostv.data.Page
 import com.jjmluz.photostv.data.Person
 import com.jjmluz.photostv.data.Profile
 import kotlinx.coroutines.CancellationException
@@ -93,6 +96,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The Home element the open album or person was opened from; null when it wasn't opened from Home. */
     private var homeOrigin: String? = null
+
+    /** Whether Home is scrolled down to its rows, which then pass under an opaque top bar. */
+    var homeScrolled by mutableStateOf(false)
+
+    /** Today's date in earlier years, for Home's first row. */
+    val onThisDay = OnThisDay(api, viewModelScope)
 
     val photos = MediaGrid(
         Feed(viewModelScope, MediaItem::key, api::timeline, seek = { api.timelineAt(it) }, timeOf = MediaItem::timestamp),
@@ -232,7 +241,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         homeRestoreKey = HERO_PLAY
         homeFocusedKey = null
         homeOrigin = null
+        homeScrolled = false
         showcaseIndex = 0
+        onThisDay.clear()
         locations.clear()
         photos.restoreKey = null
         photos.focusedKey = null
@@ -284,6 +295,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Opens the viewer over Home; closing it returns focus to the element named [returnKey]. */
     fun openViewerFromHome(grid: MediaGrid, index: Int, returnKey: String, slideshow: Boolean = false) {
         viewer = Viewer(grid, index, slideshow, homeKey = returnKey)
+    }
+
+    /** Opens the viewer on the photos of [memory], over Home. */
+    fun openMemory(memory: DayMemory, returnKey: String) {
+        val grid = MediaGrid(Feed(viewModelScope, MediaItem::key, fetch = { Page(memory.items, null) }))
+        grid.feed.loadMore()
+        openViewerFromHome(grid, 0, returnKey)
     }
 
     /** Plays [album] as a slideshow from its first photo, over Home. */

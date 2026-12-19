@@ -57,6 +57,12 @@
     <!-- Slideshow -->
     <string name="slideshow">Slideshow</string>
     <string name="open">Open</string>
+    <string name="row_on_this_day">On this day</string>
+    <string name="row_recent">Recent</string>
+    <plurals name="years_ago">
+        <item quantity="one">%d year ago</item>
+        <item quantity="other">%d years ago</item>
+    </plurals>
     <string name="slideshow_start">Start slideshow</string>
     <string name="slideshow_resume">Resume slideshow</string>
     <string name="slideshow_from_here">From this photo</string>

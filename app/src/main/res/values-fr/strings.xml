@@ -58,6 +58,13 @@
     <!-- Diaporama -->
     <string name="slideshow">Diaporama</string>
     <string name="open">Ouvrir</string>
+    <string name="row_on_this_day">Ce jour-là</string>
+    <string name="row_recent">Récents</string>
+    <plurals name="years_ago">
+        <item quantity="one">il y a %d an</item>
+        <item quantity="many">il y a %d ans</item>
+        <item quantity="other">il y a %d ans</item>
+    </plurals>
     <string name="slideshow_start">Lancer le diaporama</string>
     <string name="slideshow_resume">Reprendre le diaporama</string>
     <string name="slideshow_from_here">À partir de cette photo</string>

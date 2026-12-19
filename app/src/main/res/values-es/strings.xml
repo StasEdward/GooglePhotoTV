@@ -58,6 +58,13 @@
     <!-- Presentación -->
     <string name="slideshow">Presentación</string>
     <string name="open">Abrir</string>
+    <string name="row_on_this_day">En este día</string>
+    <string name="row_recent">Recientes</string>
+    <plurals name="years_ago">
+        <item quantity="one">hace %d año</item>
+        <item quantity="many">hace %d años</item>
+        <item quantity="other">hace %d años</item>
+    </plurals>
     <string name="slideshow_start">Iniciar presentación</string>
     <string name="slideshow_resume">Continuar presentación</string>
     <string name="slideshow_from_here">Desde esta foto</string>
