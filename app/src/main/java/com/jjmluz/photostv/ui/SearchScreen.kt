@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,8 +57,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,6 +78,9 @@ import com.jjmluz.photostv.matchingAlbums
 import com.jjmluz.photostv.ui.theme.FocusMint
 
 private val QueryWidth = 420.dp
+
+/** What the keyboard starts from: the last search, selected, so that typing replaces it and nothing has to be erased first. */
+internal fun draftOf(query: String) = TextFieldValue(query, TextRange(0, query.length))
 
 /**
  * Search: say or type what to look for, and Google Photos finds it as its own search box would.
@@ -132,32 +138,28 @@ private fun SearchHeader(query: String, onSearch: (String) -> Unit, focusQuery: 
     val micFocus = remember { FocusRequester() }
     val queryFocus = remember { FocusRequester() }
     var editing by remember { mutableStateOf(false) }
-    var edited by remember { mutableStateOf(false) }
+    // How many times typing was left with a search, Back, Up or Down: each puts focus on the words.
+    var leaves by remember { mutableIntStateOf(0) }
     // Focus is being put back on the words by hand: the line must not send it to the voice button.
     var returning by remember { mutableStateOf(false) }
-    var draft by remember { mutableStateOf("") }
+    var draft by remember { mutableStateOf(draftOf("")) }
 
-    // Asked from outside to take focus (a recent search was picked).
-    LaunchedEffect(focusQuery) {
-        if (focusQuery > 0) {
+    // Focus goes to the words when typing is left, and when asked from outside (a recent search
+    // was picked). Not when focus walked off the field by itself: it is then where it was sent.
+    LaunchedEffect(focusQuery, leaves) {
+        if (focusQuery + leaves > 0) {
             returning = true
-            queryFocus.requestFocusSafely()
-            returning = false
+            try {
+                queryFocus.requestFocusSafely()
+            } finally {
+                returning = false
+            }
         }
     }
 
     val voice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val heard = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (result.resultCode == Activity.RESULT_OK && !heard.isNullOrBlank()) onSearch(heard)
-    }
-
-    // Leaving the keyboard, with a search or without, puts focus back on the words.
-    LaunchedEffect(editing) {
-        if (!editing && edited) {
-            returning = true
-            queryFocus.requestFocusSafely()
-            returning = false
-        }
     }
 
     Row(
@@ -192,8 +194,7 @@ private fun SearchHeader(query: String, onSearch: (String) -> Unit, focusQuery: 
                 text = query.ifEmpty { stringResource(R.string.search_hint) },
                 icon = Icons.Outlined.Search,
                 onClick = {
-                    draft = query
-                    edited = true
+                    draft = draftOf(query)
                     editing = true
                 },
                 modifier = Modifier.width(QueryWidth).focusRequester(queryFocus),
@@ -202,6 +203,14 @@ private fun SearchHeader(query: String, onSearch: (String) -> Unit, focusQuery: 
         } else {
             val fieldFocus = remember { FocusRequester() }
             val keyboard = LocalSoftwareKeyboardController.current
+            // The field has focus. Typing lasts exactly as long: a field left open behind focus
+            // would keep its frame, its old words and the Back key.
+            var focused by remember { mutableStateOf(false) }
+            val leave = {
+                keyboard?.hide()
+                editing = false
+                leaves++
+            }
             BasicTextField(
                 value = draft,
                 onValueChange = { draft = it },
@@ -211,25 +220,32 @@ private fun SearchHeader(query: String, onSearch: (String) -> Unit, focusQuery: 
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(
                     onSearch = {
-                        keyboard?.hide()
-                        editing = false
-                        onSearch(draft)
+                        val words = draft.text
+                        leave()
+                        onSearch(words)
                     },
                 ),
                 modifier = Modifier
                     .width(QueryWidth)
                     .background(Color.White.copy(alpha = 0.16f), CircleShape)
-                    .border(3.dp, FocusMint, CircleShape)
+                    .border(3.dp, if (focused) FocusMint else Color.Transparent, CircleShape)
                     .padding(horizontal = 22.dp, vertical = 11.dp)
                     .focusRequester(fieldFocus)
-                    // Back first only puts the keyboard away, and the field would then hold on to
-                    // focus: Up or Down leaves it, as moving off any other control would.
-                    .onPreviewKeyEvent { event ->
-                        val away = event.key == Key.DirectionDown || event.key == Key.DirectionUp
-                        if (away && event.type == KeyEventType.KeyDown) {
+                    // With the keyboard away, a real remote's arrows move focus off the field by
+                    // themselves (to the voice button, on Left): typing is over then, and focus
+                    // stays where it went.
+                    .onFocusChanged { state ->
+                        if (focused && !state.isFocused) {
                             keyboard?.hide()
                             editing = false
                         }
+                        focused = state.isFocused
+                    }
+                    // Up or Down leaves the field for the words it was opened from, on a real
+                    // remote and on a keyboard, whose arrows would only move the cursor.
+                    .onPreviewKeyEvent { event ->
+                        val away = event.key == Key.DirectionDown || event.key == Key.DirectionUp
+                        if (away && event.type == KeyEventType.KeyDown) leave()
                         away
                     },
             )
@@ -238,10 +254,7 @@ private fun SearchHeader(query: String, onSearch: (String) -> Unit, focusQuery: 
                 keyboard?.show()
             }
             // Back leaves the keyboard without searching; what was searched for before stays.
-            BackHandler {
-                keyboard?.hide()
-                editing = false
-            }
+            BackHandler { leave() }
         }
     }
 }

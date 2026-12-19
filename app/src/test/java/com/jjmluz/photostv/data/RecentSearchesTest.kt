@@ -30,4 +30,28 @@ class RecentSearchesTest {
     fun `a search that spans lines is kept as one line`() {
         assertEquals(listOf("sea and sky"), addRecent(emptyList(), "sea\nand sky"))
     }
+
+    @Test
+    fun `a new search is saved where the list was read from, whoever signed in since`() {
+        var first = listOf("sea")
+        var second = listOf("dog")
+        val history = SearchHistory(first) { first = it }
+        // Another account takes over; the page on screen still shows the first one's library.
+        SearchHistory(second) { second = it }
+
+        assertEquals(listOf("cat", "sea"), history.add("cat"))
+
+        assertEquals(listOf("cat", "sea"), first)
+        assertEquals(listOf("dog"), second)
+        assertEquals(listOf("cat", "sea"), history.recent)
+    }
+
+    @Test
+    fun `a search of spaces saves nothing`() {
+        var saves = 0
+        val history = SearchHistory(listOf("sea")) { saves++ }
+
+        assertEquals(listOf("sea"), history.add("  "))
+        assertEquals(0, saves)
+    }
 }

@@ -20,6 +20,7 @@ import com.jjmluz.photostv.data.Page
 import com.jjmluz.photostv.data.Person
 import com.jjmluz.photostv.data.Profile
 import com.jjmluz.photostv.data.RecentSearches
+import com.jjmluz.photostv.data.SearchHistory
 import com.jjmluz.photostv.data.addRecent
 import com.jjmluz.photostv.data.endOnRefusal
 import kotlinx.coroutines.CancellationException
@@ -142,6 +143,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The searches made on this TV for the current account, newest first. */
     var recentSearches by mutableStateOf(emptyList<String>())
+
+    /** Where [recentSearches] were read from and are saved to: the account connected to, not whichever is current. */
+    private var history: SearchHistory? = null
         private set
 
     private val locations = mutableMapOf<String, String?>()
@@ -167,7 +171,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             auth = try {
                 AuthState.SignedIn(api.connect()).also {
                     loadProfile(it.account)
-                    recentSearches = RecentSearches(app, app.account.email).list
+                    val store = RecentSearches(app, app.account.email)
+                    history = SearchHistory(store.list) { store.list = it }.also { recentSearches = it.recent }
                     photos.feed.refresh()
                     albums.refresh()
                     favorites.feed.refresh()
@@ -259,6 +264,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         searchQuery = ""
         searchResults = null
         recentSearches = emptyList()
+        history = null
         showcaseIndex = 0
         onThisDay.clear()
         locations.clear()
@@ -302,7 +308,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         searchQuery = words
         searchResults = MediaGrid(Feed(viewModelScope, MediaItem::key, fetch = { page -> endOnRefusal(page) { api.search(words, it) } }))
             .also { it.feed.loadMore() }
-        recentSearches = addRecent(recentSearches, words).also { RecentSearches(app, app.account.email).list = it }
+        recentSearches = history?.add(words) ?: addRecent(recentSearches, words)
     }
 
     /** Opens an album found by its name, in Albums. */
