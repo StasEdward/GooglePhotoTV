@@ -3,6 +3,7 @@ package com.jjmluz.photostv.ui
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.speech.RecognizerIntent
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -54,6 +55,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -81,6 +83,16 @@ private val QueryWidth = 420.dp
 
 /** What the keyboard starts from: the last search, selected, so that typing replaces it and nothing has to be erased first. */
 internal fun draftOf(query: String) = TextFieldValue(query, TextRange(0, query.length))
+
+/** Android TV's own voice search, which answers a request to listen with a page made for the TV. */
+private const val TV_VOICE = "com.google.android.katniss"
+
+/**
+ * Which of the apps that can listen to ask: [handlers] are their packages and activities, in the
+ * system's order. The TV's own voice search if it is there, or else the first; none if there is none.
+ */
+internal fun voiceHandler(handlers: List<Pair<String, String>>): Pair<String, String>? =
+    handlers.firstOrNull { it.first == TV_VOICE } ?: handlers.firstOrNull()
 
 /**
  * Search: say or type what to look for, and Google Photos finds it as its own search box would.
@@ -135,6 +147,7 @@ fun SearchTab(vm: MainViewModel) {
 /** The line to search from: a button to say the words, and the words themselves, which open the keyboard. */
 @Composable
 private fun SearchHeader(query: String, onSearch: (String) -> Unit, focusQuery: Int) {
+    val context = LocalContext.current
     val micFocus = remember { FocusRequester() }
     val queryFocus = remember { FocusRequester() }
     var editing by remember { mutableStateOf(false) }
@@ -180,6 +193,10 @@ private fun SearchHeader(query: String, onSearch: (String) -> Unit, focusQuery: 
                 val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE, AppLocale.toLanguageTag())
+                // A TV may have two apps that listen, and the system would stop to ask which: name one.
+                val handlers = context.packageManager.queryIntentActivities(ask, PackageManager.MATCH_DEFAULT_ONLY)
+                    .map { it.activityInfo.packageName to it.activityInfo.name }
+                voiceHandler(handlers)?.let { (app, activity) -> ask.setClassName(app, activity) }
                 try {
                     voice.launch(ask)
                 } catch (e: ActivityNotFoundException) {
