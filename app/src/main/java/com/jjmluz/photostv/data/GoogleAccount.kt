@@ -1,6 +1,7 @@
 package com.jjmluz.photostv.data
 
 import android.content.Context
+import android.content.res.Resources
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -20,6 +21,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.security.KeyStore
 import java.security.SecureRandom
+import java.util.Locale
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -65,6 +67,10 @@ class GoogleAccount(context: Context, private val web: OkHttpClient) {
         prefs.getString("androidId", null) ?: ByteArray(8).also(SecureRandom()::nextBytes)
             .joinToString("") { "%02x".format(it) }
             .also { prefs.edit().putString("androidId", it).apply() }
+
+    /** The region set on the TV, which the auth endpoint is told the device is in; "us" when it has none. */
+    private val country: String =
+        Resources.getSystem().configuration.locales[0].country.lowercase(Locale.ROOT).ifEmpty { "us" }
 
     init {
         // Installs from before multiple accounts kept one account under unsuffixed keys.
@@ -242,8 +248,8 @@ class GoogleAccount(context: Context, private val web: OkHttpClient) {
             add("source", "android")
             add("androidId", androidId)
             add("client_sig", CLIENT_SIG)
-            add("device_country", "pt")
-            add("operatorCountry", "pt")
+            add("device_country", country)
+            add("operatorCountry", country)
             add("lang", AppLocale.toString())
             add("sdk_version", "34")
             fields.forEach { (k, v) -> add(k, v) }
